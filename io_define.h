@@ -1,0 +1,673 @@
+/* ************************************************************************** */
+/** Descriptive File Name
+
+  @Company
+    Company Name
+
+  @File Name
+    filename.h
+
+  @Summary
+    Brief description of the file.
+
+  @Description
+    Describe the purpose of this file.
+ */
+/* ************************************************************************** */
+#include "app.h"
+#include <xc.h>
+typedef void                    VOID;
+
+typedef char                    CHAR8;
+typedef unsigned char           UCHAR8;
+
+typedef unsigned char           BYTE;                           /* 8-bit unsigned  */
+typedef unsigned short          WORD;                           /* 16-bit unsigned */
+typedef unsigned long           DWORD;                          /* 32-bit unsigned */
+/* MPLAB C Compiler for PIC18 does not support 64-bit integers */
+typedef unsigned long long      QWORD;                          /* 64-bit unsigned */
+typedef signed char             CHAR;                           /* 8-bit signed    */
+typedef signed short            SHORT;                          /* 16-bit signed   */
+typedef signed long             LONG;                           /* 32-bit signed   */
+/* MPLAB C Compiler for PIC18 does not support 64-bit integers */
+//typedef enum _BOOL { FALSE = 0, TRUE } BOOL;    /* Undefined size */
+//typedef enum _BIT { CLEAR = 0, SET } BIT;
+
+#define SERVER_IP_ADDR     "169.254.1.201"
+#define POCB_DEBUG  1
+
+#define SYNC_ADC   0
+
+
+#define RX_BUFFER_SIZE		256
+
+#define COM_RETRY			3
+
+#define NG 1
+#define OK 0
+
+#define UINT8  unsigned char
+#define Debug_Enable	1
+
+#define debug_nodes		0
+#define debug_delta		0
+#define debug_touch		1
+
+#define PASS         1
+#define TRUE 		 1
+#define FALSE        0
+
+#define ENABLE       1
+#define DISABLE      0
+#define _ON          1
+#define _OFF         0
+#define _START       1
+#define _END         0
+#define _WAIT        2
+#define _HIGH        1
+#define _LOW         0
+#define _LSB      0
+#define _MSB      1
+#define _OK       1
+#define _NG       0
+
+#define PAT_TYPE     0
+#define BMP_TYPE     1
+
+#define NEXT_DATA       0xF8
+#define BACK_DATA       0xFC
+#define ESC_DATA        0xFE
+#define TSP_DATA        0xF0
+#define TSPNEXT_DATA    0xF1
+#define NORMAL_DATA     0xFF
+
+//********************************* MAIN EEPROM I2C define *****************************************
+
+//********************************* SlotID DIP_SW define *****************************************
+#define SLOT_ID0_INPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_C, PORTS_BIT_POS_4)
+#define SLOT_ID1_INPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_C, PORTS_BIT_POS_3)
+#define SLOT_ID2_INPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_C, PORTS_BIT_POS_2)
+#define SLOT_ID3_INPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_J, PORTS_BIT_POS_10)
+
+#define SlotID_SW0_READ         (0x0010 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_C)) //2b 0000 0000 0001 0000 // c4
+#define SlotID_SW1_READ         (0x0008 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_C)) //2b 0000 0000 0000 1000 // c3
+#define SlotID_SW2_READ         (0x0004 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_C)) //2b 0000 0000 0000 0100 // c2
+#define SlotID_SW3_READ         (0x0400 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_J)) //2b 0000 0100 0000 0000 // j10
+
+//********************************* KEY FUN define *****************************************
+#define KEY_ESC_INPUT        	SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_B, PORTS_BIT_POS_8)
+#define KEY_ESC				 	(0x0100 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_B)) //B8
+
+#define KEY_NEXT_INPUT       	SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_H, PORTS_BIT_POS_1)
+#define KEY_NEXT			 	(0x0002 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_H)) // H1
+
+#define VACUUM_SENS_READ_SET    SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_A, PORTS_BIT_POS_10)
+#define VACUUM_SENS_IN			(0x0400 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_A)) // A10
+
+//#define KEY_REPEAT_READ_SET   SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_A, PORTS_BIT_POS_10)
+//#define KEY_REPEAT			(0x0400 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_A)) // A10
+
+// 2017.4.22 change to Cylinder Sensor Input
+#define CYLINDER_DOWN_READ_SET  SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_H, PORTS_BIT_POS_3)
+#define CYLINDER_DOWN_IN		(0x0008 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_H)) // H3
+
+#define CYLINDER_UP_READ_SET    SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_H, PORTS_BIT_POS_0)
+#define CYLINDER_UP_IN			(0x0001 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_H)) // H0
+
+#define KEY_SEND_INPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_H, PORTS_BIT_POS_2)
+#define KEY_SEND                (0x0004 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_H)) // H2
+
+#define KEY_BACK_INPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_A, PORTS_BIT_POS_9)
+#define KEY_BACK                (0x0200 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_A))// A9
+
+
+//SPI SWITCH SEL0
+#define SPI_SWITCH_OUTPUT         SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_F, PORTS_BIT_POS_12)
+#define SPI_SWITCH_HIGH           SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_12)
+#define SPI_SWITCH_LOW            SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_12)
+
+//********************************* DPM7K SETTING *****************************************
+#define DPM_POWER_EN_OUTPUT     	SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_0)
+#define DPM_POWER_EN_HIGH			SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_0)
+#define DPM_POWER_EN_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_0)
+
+#define SPI_DELAY() asm volatile("nop; nop; nop; nop") 
+
+#if 1
+
+#define DPM7K_SPI_CS_OUTPUT         SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_J, PORTS_BIT_POS_4)
+#define DPM7K_SPI_CS_HIGH           SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_4)
+#define DPM7K_SPI_CS_LOW            SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_4)
+
+#define DPM7K_SPI_CLK_OUTPUT        SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_0)
+#define DPM7K_SPI_CLK_HIGH          SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_0)
+#define DPM7K_SPI_CLK_LOW		    SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_0)
+
+#define DPM7K_SPI_SDO_OUTPUT        SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_A, PORTS_BIT_POS_6)
+#define DPM7K_SPI_SDO_HIGH		    SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_6)
+#define DPM7K_SPI_SDO_LOW		    SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_6)
+
+#define DPM7K_SPI_SDI_INPUT   		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_A, PORTS_BIT_POS_7)
+#define DPM7K_SPI_SDI			  	(0x0080 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_A))
+
+#define DPM_SPI_STATUS_INPUT   	    SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_G, PORTS_BIT_POS_13) // G13
+#define DPM_SPI_STATUS			    (0x2000 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_G))
+#else
+
+#define DPM7K_SPI_CS_OUTPUT     TRISJCLR = (1 << 4)    // PJ4 ? Output
+#define DPM7K_SPI_CS_HIGH       LATJSET = (1 << 4)     // PJ4 = High
+#define DPM7K_SPI_CS_LOW        LATJCLR = (1 << 4)     // PJ4 = Low
+
+#define DPM7K_SPI_CLK_OUTPUT    TRISGCLR = (1 << 0)    // RG0 ? Output
+#define DPM7K_SPI_CLK_HIGH      LATGSET = (1 << 0)     // RG0 = High
+#define DPM7K_SPI_CLK_LOW       LATGCLR = (1 << 0)     // RG0 = Low
+
+#define DPM7K_SPI_SDO_OUTPUT    TRISACLR = (1 << 6)    // RA6 ? Output
+#define DPM7K_SPI_SDO_HIGH      LATASET = (1 << 6)     // RA6 = High
+#define DPM7K_SPI_SDO_LOW       LATACLR = (1 << 6)     // RA6 = Low
+
+#define DPM7K_SPI_SDI_INPUT     TRISASET = (1 << 7)    // RA7 ? Input
+#define DPM7K_SPI_SDI           ((PORTA >> 7) & 0x1)   // RA7 ?? ??
+
+#define DPM_SPI_STATUS_INPUT    TRISGSET = (1 << 13)   // RG13 ? Input
+#define DPM_SPI_STATUS          ((PORTG >> 13) & 0x1)  // RG13 ?? ??
+
+#endif
+
+#define ADC1_INPUT          		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_E, PORTS_BIT_POS_9)
+//#define ADC2_INPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_E, PORTS_BIT_POS_8) // E8 // NC
+
+//********************************* SLOT EEP SET *****************************************
+#define SLOT_EEP_I2C_SDA_HIGH         SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_15)
+#define SLOT_EEP_I2C_SDA_LOW          SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_15)
+#define SLOT_EEP_I2C_SDA_READ_SET     SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_A, PORTS_BIT_POS_15)
+#define SLOT_EEP_I2C_SDA_OUTPUT       SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_A, PORTS_BIT_POS_15)
+#define SLOT_EEP_I2C_READ             (0x8000 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_A)) // A15
+
+#define SLOT_EEP_I2C_SCL_OUTPUT       SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_A, PORTS_BIT_POS_14)
+#define SLOT_EEP_I2C_SCL_HIGH         SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_14)
+#define SLOT_EEP_I2C_SCL_LOW          SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_14) // A14 // EEP_SCL
+
+#define SLOT_EEP_WP_OUTPUT            SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_D, PORTS_BIT_POS_9)
+#define SLOT_EEP_WP_HIGH              SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_9)
+#define SLOT_EEP_WP_LOW               SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_9)  // D9 // EEP_WP
+
+// POTENTIOMETER SPI LINE
+#define POT_SPI_CS_OUTPUT        SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_K, PORTS_BIT_POS_4)
+#define POT_SPI_CS_HIGH          SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_4)
+#define POT_SPI_CS_LOW			 SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_4)  // K4 // POTnSS
+
+#define POT_SPI_SCL_OUTPUT       SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_K, PORTS_BIT_POS_6)
+#define POT_SPI_SCL_HIGH		 SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_6)
+#define POT_SPI_SCL_LOW		     SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_6)  // K6 // POTSCK
+
+#define POT_SPI_SDO_OUTPUT       SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_K, PORTS_BIT_POS_5)
+#define POT_SPI_SDO_HIGH		 SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_5)
+#define POT_SPI_SDO_LOW		     SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_5)  // K5 // POTSDO
+
+
+// REDRIVER I2C CH B Line // MCU_B_I2C_SDA // MCU_B_I2C_SCL
+#define REDRIVER_I2C_SCL_OUTPUT    SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_7) // E7 // Carrier I2C (Redriver)
+#define REDRIVER_I2C_SCL_HIGH      SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_7) // E7
+#define REDRIVER_I2C_SCL_LOW       SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_7)
+ 
+#define REDRIVER_I2C_SDA_OUTPUT    SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_6) // E6 // Carrier I2C (Redriver)
+#define REDRIVER_I2C_SDA_HIGH      SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_6) //
+#define REDRIVER_I2C_SDA_LOW       SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_6)
+
+#define REDRIVER_I2C_SDA_INPUT     SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_E, PORTS_BIT_POS_6)
+#define	REDRIVER_I2C_SDA_READ	   (0x0040 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_E))
+
+// CARRIER TEMPERATURE I2C CH B Line // MCU_B_I2C_SDA // MCU_B_I2C_SCL
+#define TEMP_SCL_HIGH     	  SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_7) // E7
+#define TEMP_SCL_LOW      	  SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_7)
+
+#define TEMP_SDA_OUT_SET  	  SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_6) // E6 // Carrier I2C (Redriver)
+#define TEMP_SDA_HIGH    	  SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_6) //
+#define TEMP_SDA_LOW     	  SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_6)
+
+#define TEMP_SDA_READ_SET 	  SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_E, PORTS_BIT_POS_6)
+#define	TEMP_SDA_READ	  	  (0x0040 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_E))
+
+// ET_EEPROM I2C Line
+#define	ET_EEPROM_I2C_SCL_OUTPUT 	SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_5)  // MCU_A_I2C_SCL // IPEX 34
+#define ET_EEPROM_I2C_SCL_HIGH  	SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_5)
+#define ET_EEPROM_I2C_SCL_LOW		SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_5)
+
+#define	ET_EEPROM_I2C_OUTPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_A, PORTS_BIT_POS_5) // MCU_A_I2C_SDA // IPEX 33
+#define ET_EEPROM_I2C_SDA_HIGH      SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_5)
+#define ET_EEPROM_I2C_SDA_LOW		SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_5)
+
+#define	ET_EEPROM_I2C_INPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_A, PORTS_BIT_POS_5)
+#define	ET_EEPROM_I2C_READ          (0x0020 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_A))
+
+// I2C INT // NC
+//#define I2C_INT_READ_SET     SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_C, PORTS_BIT_POS_1) // MCU_I2C_INT
+//#define	I2C_INT_READ         (0x0002 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_C))
+
+//////////////////////// D970 ADD PORT ////////////////////////
+#define UTIL_3V3_GPIO2_OUT         SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_C, PORTS_BIT_POS_1) // C1
+#define UTIL_3V3_GPIO2_HIGH        SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_C, PORTS_BIT_POS_1)
+#define UTIL_3V3_GPIO2_LOW         SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_C, PORTS_BIT_POS_1)
+/////////////////////////////////////////////////////////////////
+
+//********************************* GPIO & EXTP SETTING *****************************************
+#define GPIO_SW_SEL0_OUTPUT      SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_H, PORTS_BIT_POS_15) // H15
+#define GPIO_SW_SEL0_HIGH        SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_H, PORTS_BIT_POS_15)
+#define GPIO_SW_SEL0_LOW         SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_H, PORTS_BIT_POS_15)
+
+#define GPIO_SW_SEL1_OUTPUT      SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_H, PORTS_BIT_POS_14) // H14
+#define GPIO_SW_SEL1_HIGH        SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_H, PORTS_BIT_POS_14)
+#define GPIO_SW_SEL1_LOW         SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_H, PORTS_BIT_POS_14)
+
+#define S_EXTP1_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_14) // G14 // PANICB_1V8
+#define S_EXTP1_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_14)
+#define S_EXTP1_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_14)
+
+#define S_EXTP2_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_1) // E1 // RESET_N_1V8
+#define S_EXTP2_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_1)
+#define S_EXTP2_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_1)
+
+#define M_GPIO1_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_9) // G9 // VBAT_3V85 EN
+#define M_GPIO1_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_9)
+#define M_GPIO1_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_9)
+
+#define M_GPIO2_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_A, PORTS_BIT_POS_0) // A0 // ELVSS_FET_ON
+#define M_GPIO2_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_0)
+#define M_GPIO2_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_0)
+
+#define M_GPIO3_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_B, PORTS_BIT_POS_5) // B5 // PP1V2_EN
+#define M_GPIO3_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_B, PORTS_BIT_POS_5)
+#define M_GPIO3_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_B, PORTS_BIT_POS_5)
+
+#define M_GPIO4_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_B, PORTS_BIT_POS_4) // B4 // PP1V24_EN
+#define M_GPIO4_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_B, PORTS_BIT_POS_4)
+#define M_GPIO4_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_B, PORTS_BIT_POS_4)
+
+#define M_GPIO5_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_J, PORTS_BIT_POS_13) // J13 // 32K_EN
+#define M_GPIO5_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_13)
+#define M_GPIO5_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_13)
+
+#define M_GPIO6_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_J, PORTS_BIT_POS_14) // J14 // DPM_RESET
+#define M_GPIO6_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_14)
+#define M_GPIO6_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_14)
+
+//#define M_GPIO7_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_J, PORTS_BIT_POS_15) // J15 // ADC(ADS8686S) RDY1
+//#define M_GPIO7_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_15)
+//#define M_GPIO7_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_15)
+
+//////////////////////// D970 ADD PORT ////////////////////////
+#define M_GPIO8_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_2) // E2 // NC
+#define M_GPIO8_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_2)
+#define M_GPIO8_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_2)
+
+#define PP12V0_5V0_UTIL_EN_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_2) // E2 // NC
+#define PP12V0_5V0_UTIL_EN_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_2)
+#define PP12V0_5V0_UTIL_EN_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_2)
+
+//#define M_GPIO9_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_13) // G13 // DPM_SPI_BUSY
+//#define M_GPIO9_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_13)
+//#define M_GPIO9_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_13)
+
+#define PP16V0_UTIL_EN_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_13) // G13 // DPM_SPI_BUSY
+#define PP16V0_UTIL_EN_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_13)
+#define PP16V0_UTIL_EN_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_13)
+///////////////////////////////////////////////////////////////
+
+
+//#define M_GPIO10_OUTPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_12) // G12 // ADC(ADS8686S) CONVST
+//#define M_GPIO10_HIGH            SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_12)
+//#define M_GPIO10_LOW             SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_12)
+
+//#define M_GPIO11_OUTPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_D, PORTS_BIT_POS_5) // D5
+//#define M_GPIO11_HIGH            SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_5)
+//#define M_GPIO11_LOW             SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_5)
+
+//#define M_GPIO12_OUTPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_D, PORTS_BIT_POS_4) // D4
+//#define M_GPIO12_HIGH            SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_4)
+//#define M_GPIO12_LOW             SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_4)
+
+// EXTP TEMPERATURE
+#define EXT_TEMP_I2C_SCL_OUTPUT      SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_D, PORTS_BIT_POS_5) // D5 // TEMP_I2C_SCL
+#define EXT_TEMP_I2C_SCL_HIGH        SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_5)
+#define EXT_TEMP_I2C_SCL_LOW         SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_5)
+
+#define EXT_TEMP_I2C_SDA_OUTPUT      SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_D, PORTS_BIT_POS_4) // D4 // TEMP_I2C_SDA
+#define EXT_TEMP_I2C_SDA_HIGH        SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_4)
+#define EXT_TEMP_I2C_SDA_LOW         SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_4)
+
+#define EXT_TEMP_I2C_SDA_INPUT       SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_D, PORTS_BIT_POS_4) // D4
+#define	EXT_TEMP_I2C_SDA_READ	     (0x0010 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_D))
+
+//////////////////////// D970 ADD PORT ////////////////////////
+#define M_GPIO13_OUTPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_J, PORTS_BIT_POS_3) // J3  // NC
+#define M_GPIO13_HIGH            SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_3)
+#define M_GPIO13_LOW             SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_3)
+
+#define FPGA_RESETB_3V3_OUTPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_J, PORTS_BIT_POS_3) // J3  // NC
+#define FPGA_RESETB_3V3_HIGH            SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_3)
+#define FPGA_RESETB_3V3_LOW             SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_3)
+
+#define M_GPIO14_OUTPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_D, PORTS_BIT_POS_13) // D13
+#define M_GPIO14_HIGH            SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_13)
+#define M_GPIO14_LOW             SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_13)
+
+#define UTIL_3V3_GPIO5_OUT         SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_D, PORTS_BIT_POS_13) // D13
+#define UTIL_3V3_GPIO5_HIGH        SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_13)
+#define UTIL_3V3_GPIO5_LOW         SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_13)
+////////////////////////////////////////////////////////////////
+
+//#define M_GPIO15_OUTPUT          SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_D, PORTS_BIT_POS_12) // D12 
+//#define M_GPIO15_HIGH            SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_12)
+//#define M_GPIO15_LOW             SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_12)
+
+#define ET_RDV_I2C_SCL_OUTPUT    SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_D, PORTS_BIT_POS_12) // D12 // ET Board DP Redriver I2C SCL
+#define ET_RDV_I2C_SCL_HIGH      SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_12) // D12
+#define ET_RDV_I2C_SCL_LOW       SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_12)
+
+//#define M_GPIO16_OUTPUT 	     SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_D, PORTS_BIT_POS_3) // D3 
+//#define M_GPIO16_HIGH			 SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_3)
+//#define M_GPIO16_LOW             SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_3)
+
+#define ET_RDV_I2C_SDA_OUTPUT    SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_D, PORTS_BIT_POS_3) // D3 // ET Board DP Redriver I2C SDA
+#define ET_RDV_I2C_SDA_HIGH      SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_3) //
+#define ET_RDV_I2C_SDA_LOW       SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_D, PORTS_BIT_POS_3)
+
+#define ET_RDV_I2C_SDA_INPUT     SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_D, PORTS_BIT_POS_3) // D3
+#define	ET_RDV_I2C_SDA_READ	     (0x0008 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_D))
+
+
+// ADS8686S ADC CONTROL ////////////////////////////////////////////////////////////////////////////////////
+#define TI_ADC_CS_OUTPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_1) // G1
+#define TI_ADC_CS_LOW		    SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_1)  // G1
+#define TI_ADC_CS_HIGH		    SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_1) 
+
+#define TI_SPI_SCK_OUTPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_F, PORTS_BIT_POS_0) // F0
+#define TI_SPI_SCK_HIGH     	SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_0)
+#define TI_SPI_SCK_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_0)
+
+#define TI_SPI_MISO_INPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_K, PORTS_BIT_POS_7) // K7
+#define TI_SPI_MISO				(0x0080 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_K))
+
+#define TI_SPI_MISO_OUTPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_K, PORTS_BIT_POS_7) // K7
+#define TI_SPI_MISO_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_7)
+
+
+#define TI_SPI_MOSI_OUTPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_F, PORTS_BIT_POS_1) // F1
+#define TI_SPI_MOSI_HIGH     	SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_1)
+#define TI_SPI_MOSI_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_1)
+
+#define TI_CONVST_OUTPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_12) // G12
+#define TI_CONVST_LOW		    SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_12)
+#define TI_CONVST_HIGH		    SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_12)
+
+#define TI_BUSY_INPUT			SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_J, PORTS_BIT_POS_15) // J15
+#define TI_BUSY 				(0x8000 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_J))
+
+//#define MCU_B_SPI_CS4_OUTPUT	SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_J, PORTS_BIT_POS_7) // MCU_B_SPI_SCS4 // J7
+//#define MCU_B_SPI_CS4_ON		SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_7)
+//#define MCU_B_SPI_CS4_OFF		SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_7)
+
+#define TI_ADC_RESET_OUTPUT		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_J, PORTS_BIT_POS_7) // MCU_B_SPI_SCS4 // J7
+#define TI_ADC_RESET_HIGH			SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_7)
+#define TI_ADC_RESET_LOW 			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_7)
+
+#if 1
+//*  ET BOARD LTC1859 SETTING *//
+// LTC1859 Line // M_GPIO7 // J15
+#define INPUT_ADC_CHIP_INPUT	SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_E, PORTS_BIT_POS_9)//E9 // LTC & MAXIM CURRENT ADC SEL
+#define INPUT_ADC_CHIP			(0x0200 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_E))
+
+#define UP_BUSY1_INPUT			SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_J, PORTS_BIT_POS_15)//input // J15
+#define UP_BUSY1				(0x8000 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_J))
+
+#define UP_BUSY2_INPUT			SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_E, PORTS_BIT_POS_2)//input // E2
+#define UP_BUSY2				(0x0004 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_E))
+
+#define UP_SPI_SDI_INPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_K, PORTS_BIT_POS_7) // MCU_A_SPI_MISO // K7
+#define UP_SPI_SDI				(0x0080 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_K))
+#define UP_SPI_SDI_OUTPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_K, PORTS_BIT_POS_7) // MCU_A_SPI_MISO // K7
+#define UP_SPI_SDI_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_7)
+
+#define UP_SPI_SDO_OUTPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_F, PORTS_BIT_POS_1) // MCU_A_SPI_MOSI // F1
+#define UP_SPI_SDO_HIGH     	SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_1)
+#define UP_SPI_SDO_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_1)
+
+#define UP_RDI1_OUTPUT 			SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_1) // MCU_A_SPI_SCS1 // G1
+#define UP_RDI1_HIGH			SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_1)
+#define UP_RDI1_LOW				SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_1)
+
+#define UP_RDI2_OUTPUT 			SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_12) // MCU_A_SPI_SCS2 // G12
+#define UP_RDI2_HIGH			SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_12)
+#define UP_RDI2_LOW				SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_12)
+
+#define UP_SPI_SCK_OUTPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_F, PORTS_BIT_POS_0) // // MCU_A_SPI_CLK // F0
+#define UP_SPI_SCK_HIGH     	SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_0)
+#define UP_SPI_SCK_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_0)
+
+
+#define UP_SPI_MISO			(0x0080 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_K))
+
+#define UP_SPI_MOSI_HIGH	SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_1)
+#define UP_SPI_MOSI_LOW		SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_1)
+
+#endif
+////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//E3 // SW_IN2 // GPIO2 VS LCM_TE
+#define SW_IN2_OUTPUT 		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_3)
+#define SW_IN2_HIGH     	SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_3)
+#define SW_IN2_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_3)
+
+// SOL Control
+#define SOL1_TRIS_OUTPUT    SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_B, PORTS_BIT_POS_11)
+#define SOL1_HIGH			SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_B, PORTS_BIT_POS_11) // B11
+#define SOL1_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_B, PORTS_BIT_POS_11)
+
+#define SOL2_TRIS_OUTPUT    SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_K, PORTS_BIT_POS_1)
+#define SOL2_HIGH			SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_1) // K1
+#define SOL2_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_1)
+
+#define SOL3_TRIS_OUTPUT    SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_K, PORTS_BIT_POS_2)
+#define SOL3_HIGH			SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_2) // K2
+#define SOL3_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_2)
+
+#define SOL4_TRIS_OUTPUT    SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_K, PORTS_BIT_POS_3)
+#define SOL4_HIGH			SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_3) // K3
+#define SOL4_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_K, PORTS_BIT_POS_3)
+
+//********************************* VSYSTEM_POWER define *****************************************
+#define VSYSTEM_ON_OUTPUT         SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_F, PORTS_BIT_POS_13)
+#define VSYSTEM_ON_HIGH           SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_13)
+#define VSYSTEM_OFF_LOW            SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_13)
+
+#define VLEVEL_EN_OUTPORT       SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_J, PORTS_BIT_POS_5)
+#define VLEVEL_EN_HIGH			SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_5)
+#define VLEVEL_EN_LOW			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_5)
+
+#define UTIL_PWR_EN_OUTPUT		SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_J, PORTS_BIT_POS_6) // MCU_B_SPI_SCS3 // J6 // NC
+#define UTIL_PWR_EN_ON			SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_6)
+#define UTIL_PWR_EN_OFF			SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_J, PORTS_BIT_POS_6)
+
+//********************************* another define *****************************************
+#if 1
+#define LED1_Toggle_OUTPORT     SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_F, PORTS_BIT_POS_5)
+#define LED1_HIGH               SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_5)
+#define LED1_LOW                SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_5)
+#define LED1_Toggle             PLIB_PORTS_PinToggle(PORTS_ID_0, PORT_CHANNEL_F, 5)
+
+#define LED2_Toggle_OUTPORT     SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_F, PORTS_BIT_POS_4)
+#define LED2_HIGH               SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_4)
+#define LED2_LOW                SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_F, PORTS_BIT_POS_4)
+#define LED2_Toggle             PLIB_PORTS_PinToggle(PORTS_ID_0, PORT_CHANNEL_F, 4)
+
+#else
+
+//SPI_DELAY()
+
+// === LED1 (RF5) ===
+#define LED1_Toggle_OUTPORT      TRISFCLR = (1 << 5)           // RF5 output
+#define LED1_HIGH                LATFSET = (1 << 5)            // RF5 HIGH
+#define LED1_LOW                 LATFCLR = (1 << 5)            // RF5 LOW
+#define LED1_Toggle              LATFINV = (1 << 5)            // RF5 toggle
+
+// === LED2 (RF4) ===
+#define LED2_Toggle_OUTPORT      TRISFCLR = (1 << 4)           // RF4 output
+#define LED2_HIGH                LATFSET = (1 << 4)            // RF4 HIGH
+#define LED2_LOW                 LATFCLR = (1 << 4)            // RF4 LOW
+#define LED2_Toggle              LATFINV = (1 << 4)            // RF4 toggle
+
+#endif
+
+#define ETH_OUTPUT        	SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_15); // ETH Default Setting(2020-07-29_PTY)
+#define ETH_INPUT        	SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_G, PORTS_BIT_POS_15); // NG @ INPUT SETTING(2020-07-29_PTY)
+
+
+#define POWER_OVER_INPUT	SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_INPUT, PORT_CHANNEL_B, PORTS_BIT_POS_14) // U2TX // RB14
+#define POWER_OVER_STAT 	(0x4000 & PLIB_PORTS_Read(PORTS_ID_0, PORT_CHANNEL_B))
+
+
+#define SLOT_OVER_OUTPORT     SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_G, PORTS_BIT_POS_6) // U2RX // RG6 
+#define SLOT_OVER_HIGH        SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_6)
+#define SLOT_OVER_LOW         SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_G, PORTS_BIT_POS_6)
+
+#define PID_SEL_EN_OUTPUT        SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_8)  // VDD_1VX_SEL
+#define PID_SEL_EN_HIGH			 SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_8)
+#define PID_SEL_EN_LOW			 SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_8)
+
+
+#define TEST_LED_OUTPUT        SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_A, PORTS_BIT_POS_2)
+#define TEST_LED_HIGH		    SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_2)
+#define TEST_LED_LOW		    SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_A, PORTS_BIT_POS_2)
+
+
+typedef struct
+{
+    unsigned char INT_Count;
+
+    unsigned char OPERATE_MODE_STATUS;
+    unsigned char ADC_MODE_STATUS;
+
+    unsigned char VIDEO_BOOT_STATUS;
+    unsigned char TCP_SOCKET_STATUS;
+    unsigned char TOUCH_TEST_STATUS;
+    unsigned char TOUCH_DRAW_STATUS;
+    unsigned char ADC_STATUS;
+
+    unsigned char TEST_SEQ;
+    unsigned char TEST_START;
+    unsigned char KEY_DATA;
+    unsigned char KEY_FLAG;
+    unsigned int  KEY_COUNT;
+
+	unsigned short	gmVARGRed;
+	unsigned short	gmVARGGreen;
+	unsigned short	gmVARGBlue;
+
+    unsigned char RUN_FLAG;
+
+    unsigned char ADC_Switch;
+    unsigned char Buzz_Switch;
+
+    unsigned short PTN_ROLL_PERIOD_TIMER;
+
+    unsigned int	add_sub;
+	unsigned int	Total_add;
+	unsigned int 	addr;
+	unsigned int 	addr_sub;
+	unsigned int 	wheel;
+
+    unsigned int 	gm_Initialize_flag;
+	int DpAck;
+	unsigned char Re_Temp[10];
+	unsigned char PNC_Value[12];
+	unsigned char Re_VBAT;
+
+	unsigned char PEC;
+	unsigned char PEC_CAL;
+	float C_Temp;
+
+	int 		  OLD_Em, NEW_Em, OLD_Em_DATA, NEW_Em_DATA;
+	unsigned char Debug1;
+	unsigned char Debug2;
+	unsigned char Debug3;
+	unsigned char Em_Count;
+	unsigned char POS_CNT;
+	unsigned char NEG_CNT;
+	unsigned int  FAN_PSUM;
+	unsigned int  FAN_NSUM;
+
+	unsigned char DPM7K_Init_Flag;
+	unsigned char Hz_Flag;
+} GlobalVariableSettingType1;
+
+typedef struct
+{
+    unsigned short      gm_MODEL_NAME[20];
+    unsigned short      gm_MODEL_NUM;
+
+	unsigned short  	gm_LCD_IF_MODE;			// 5:LVDS DUAL, 4: LVDS SINGLE
+
+	unsigned short  	gm_DOTCLK;				// EX)265 -->26.5M
+	unsigned short  	gm_H_SIZE;
+	unsigned short  	gm_V_SIZE;
+	unsigned short  	gm_HSYNC_WIDTH;
+	unsigned short      gm_VSYNC_WIDTH;
+	unsigned short  	gm_H_BACKPORCH;
+	unsigned short  	gm_H_FRONTPORCH;
+	unsigned short  	gm_V_BACKPORCH;
+	unsigned short  	gm_V_FRONTPORCH;
+
+	unsigned short  	gm_DCLK_POLARITY;	    // 1 or 0
+	unsigned short  	gm_H_POLARITY;	        // 1 or 0
+	unsigned short  	gm_V_POLARITY;	        // 1 or 0
+	unsigned short  	gm_DE_POLARITY;	        // 1 or 0
+	unsigned short  	gm_SPI_BIT_NUM;			// 1:8BIT, 2: 16 BIT
+
+	unsigned short  	gm_LVDS_SWAP;			// 0;8BIT BD, 1;10BIT BD
+	unsigned short      gm_LVDS_TYPE;           // 1 or 0
+	unsigned short  	gm_DIS_SECTION;         // 0;NORMAL,1;SECTION
+	unsigned short  	gm_DIS_POSITION;		// 0;NORMAL,1;INVERSE
+	unsigned short  	gm_BRIDGE_TYPE;			// 0 : 0x3D 0x80, 1 : 0x3D 0x86,  2 : 0x3D 0x82,
+
+	unsigned short      gm_IO_V_LV_Lshift;		// EX)180 -> 1.8V
+	unsigned short      gm_IO_V_LV_ADJ;         // EX)180 -> 1.8V
+
+	unsigned short  	gm_SEQ_NUM;		//
+
+	unsigned short  	gm_PAT_NUM;		// NUMBER OF PATTERN , HOW many pattern is support.
+	unsigned short  	gm_BMP_NUM;		// NUMBER OF BMP , HOW many bmp is support.
+
+    unsigned short      gm_PAT_ROOM[30];
+    unsigned short      gm_BMP_ROOM[30];
+
+    unsigned short      gm_SEQ_IMAGE_INFO[60];
+    unsigned short      gm_SEQ_HVR_INFO[30];
+
+    unsigned short      gm_TOUCH_PTN[2];
+    unsigned short      gm_TOUCH_PERIOD;
+
+    unsigned short      gm_PTN_ROLL_PERIOD;
+} ModeInfoValue, *lpModeInfoValue;
+
+typedef struct {
+	unsigned int	gm_MODEL_NAME;
+	unsigned int	gm_MODEL_TYPE;
+	unsigned int	gm_BRIDGE_TYPE;
+
+	unsigned int  	gm_POCB_DATA;
+	unsigned int  	gm_POCB_DATA_SEND;
+	unsigned int  	gm_POCB_MAXSIZE;
+	unsigned int  	gm_PUC_MODE;
+
+	unsigned int  	gm_Sen_CH;
+	unsigned int  	gm_Sen_Mode;
+	unsigned int  	gm_Sen_Type;
+
+	unsigned char   gm_Sen_OnOff;
+	
+} POCB_VariableSettingType1;
+
+
+POCB_VariableSettingType1		PocbSetting;
+GlobalVariableSettingType1 		GlobalSetting1;
+ModeInfoValue                   ModeInfo;
