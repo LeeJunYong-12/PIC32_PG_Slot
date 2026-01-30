@@ -41,7 +41,6 @@ unsigned char I_VDDD_RANGE;
 
 unsigned int Current_measure_On = 0;
 unsigned int Temp_meas_On = 0;
-unsigned int Temp_meas_Sync = 0;
 
 unsigned int Current_measure_Type;
 unsigned int TP_measure_On = 0;
@@ -1612,10 +1611,6 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 	   	}
 		SendAckPack(1);
 	}
-	else if(pHeader->PacketType == E_OC_TEMP_PACKET)
-	{			
-		Temp_meas_Sync = 1;
-	}
 	else if(pHeader->PacketType == E_VER_PACKET)
 	{
 		VersionSend();	
@@ -1794,7 +1789,7 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-    unsigned char appVersioin[4] = {25,11,26,0};
+    unsigned char appVersioin[4] = {25,12,7,0};
     //unsigned char appVersioin[4] = {0, 4, 7, 19};
 
 	unsigned char szVersion[20] = {"SLOT Board"};

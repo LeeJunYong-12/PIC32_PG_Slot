@@ -42,7 +42,6 @@ unsigned char VacuumSensFlag = 0;
 
 extern unsigned int Current_measure_On;
 extern unsigned int Temp_meas_On;
-extern unsigned int Temp_meas_Sync;
 
 extern unsigned int Current_measure_Type;
 extern unsigned int TP_measure_On;
@@ -130,11 +129,7 @@ int main ( void )
 			MLX90614_Temp(0x07, 0);
 			ETInfo.ET_Temp_chk = 0;
         }
-		else if(Temp_meas_On == 2 && Temp_meas_Sync == 1)	
-		{
-			MLX90614_Temp(0x07, 0);			
-			Temp_meas_Sync = 0;
-		}
+
     }
     /* Execution should not come here during normal operation */
 

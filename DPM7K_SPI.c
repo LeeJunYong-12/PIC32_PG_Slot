@@ -35,13 +35,13 @@ void DPM7K_SPI_start(void)
 	DPM7K_SPI_CLK_LOW;
 	DPM7K_SPI_CS_LOW;
 	//SPI_DELAY();
-	delay_u(2);
+	delay_u(5);
 }
 
 void DPM7K_SPI_end(void)
 {
 	//SPI_DELAY();
-	delay_u(2);
+	delay_u(5);
 	//DPM7K_SPI_CLK_LOW;
 	DPM7K_SPI_CS_HIGH;
 }
@@ -69,10 +69,10 @@ void DP_SPI_TXRX3(unsigned short tx_data)
 		DP_SPI_MOSI_OUT(tx_data & bitCheckVal);
 		(bitCheckVal>>=1);
 		DPM7K_SPI_CLK_LOW;
-		delay_u(2);
+		delay_u(5);
 		DPM7K_SPI_CLK_HIGH;
 	}
-	delay_u(2);
+	delay_u(5);
 	DPM7K_SPI_CLK_LOW;
 }
 
@@ -220,13 +220,14 @@ void DP_SPI_Write(unsigned short tx_data)
 
 	for (i=0; i<9; i++)
 	{
+		delay_u(2);  // 1208
 		DP_SPI_MOSI_OUT(tx_data & bitCheckVal);
 		bitCheckVal = bitCheckVal >> 1;
 		DPM7K_SPI_CLK_HIGH;
         //SPI_DELAY(); 
-		delay_u(2);  
+		delay_u(5);  
 		DPM7K_SPI_CLK_LOW;
-		//delay_u(5);  
+		delay_u(3);  // 1208
 	}
 }
 
@@ -291,7 +292,7 @@ void DP_Write(unsigned int reg, ...)
 			//printf("\r\n");
 
 			DPM7K_SPI_CS_HIGH;	 ////CS_Disable
-
+			delay_u(5);
 			DPM7K_SPI_CLK_LOW; ////SPI_CLK_Init
 			DPM7K_SPI_CS_LOW;	////CS_Enable
 
@@ -368,7 +369,7 @@ void DP_Read_Pointer(unsigned char reg, unsigned short cnt,  unsigned char *data
 			}
 			//printf("\r\n");
 			DPM7K_SPI_CS_HIGH;	 ////CS_Disable
-
+			delay_u(5);
 			DPM7K_SPI_CLK_LOW; ////SPI_CLK_Init
 			DPM7K_SPI_CS_LOW;	////CS_Enable
 
@@ -430,7 +431,7 @@ void DP_Write_Pointer(unsigned char reg, unsigned short cnt,  unsigned char *dat
 			}
 			//printf("\r\n");
 			DPM7K_SPI_CS_HIGH;	 ////CS_Disable
-
+			delay_u(5);
 			DPM7K_SPI_CLK_LOW; ////SPI_CLK_Init
 			DPM7K_SPI_CS_LOW;	////CS_Enable
 
@@ -479,18 +480,18 @@ unsigned char spi8_read(void)
 
 		DPM7K_SPI_CLK_HIGH;
 		//SPI_DELAY();
-		delay_u(2);
+		delay_u(5);
 
 		if(DPM7K_SPI_SDI)
 			r_data = r_data|1;
 		else
 			r_data = r_data|0;
 		//SPI_DELAY();
-		delay_u(2);
+		delay_u(5);
 
 		DPM7K_SPI_CLK_LOW;
  		//SPI_DELAY();
-		delay_u(2);
+		delay_u(5);
 	}
 	return r_data;
 }
@@ -2265,16 +2266,16 @@ void DP_DBV_Change(int DBV)
     //{
 		//# 			#HB0 #HB1 #HB2 #HB3  #D0  #D1  #D2	#D3  #D4  #D5  #D6	#D7  #D8  #D9  #D10 #D11 #D13 #D14 #D15 #D16 #D17 #D18 #D19 #D20 #D21 #D22 #D23 #D24 #D25 #D26 #D27 #D28 #D29 #D30 #D31 #D32  
 		//dp.sdp.md.write 0x00 0x08 0x1F 0x00 0x00 0x00 0x00 0x00 0xFF 0x9E 0x04 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00  
-		DP_Write(0x31, 40, 0x00, 0x20, 0x07, 0x1F, 0x00, 0x08, 0x1F, 0x00,	
+		/*DP_Write(0x31, 40, 0x00, 0x20, 0x07, 0x1F, 0x00, 0x08, 0x1F, 0x00,	
 					   0x00, 0x00, 0x00, 0x00, 0xFF, l_DBV_D, h_DBV_D, 0x00, 0x00, 0x00,  
 					   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,	
 					   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,	
-					   0x00, 0x00);  
+					   0x00, 0x00);*/  
     //}
 	//else
 	//{
 		//dp.write.ob 0x5104 0xFF 0x9E 0x04  
-		//DP_Write(0x31, 11, 0x00, 0x20, 0x0A, 0x02, 0x04, 0x51, 0x00, 0x00, 0xFF, l_DBV_D, h_DBV_D);  
+		DP_Write(0x31, 11, 0x00, 0x20, 0x0A, 0x02, 0x04, 0x51, 0x00, 0x00, 0xFF, l_DBV_D, h_DBV_D);  
 	//}
 
 }
@@ -2742,8 +2743,8 @@ void DPM7K_ALIGN_Y(void)
     DP_Write(0xF6, 2, 0x00, 0x00); //spi.write 0xF6    x0    // Center X0 
     DP_Write(0xF7, 2, 0x00, 0x00); //spi.write 0xF7    y0    // Center Y0
     
-    DP_Write(0xE8, 2, 100, 0x00); //spi.write 0xE8    rx1   // radius X1 // 34
-    DP_Write(0xE9, 2, 100, 0x00); //spi.write 0xE9    ry1   // radius Y1 // 34
+    DP_Write(0xE8, 2, 0x22, 0x00); //spi.write 0xE8    rx1   // radius X1 // 34
+    DP_Write(0xE9, 2, 0x22, 0x00); //spi.write 0xE9    ry1   // radius Y1 // 34
     DP_Write(0xEA, 2, 0xCF, 0x00); //spi.write 0xEA    x1    // Center X1 // 207
     DP_Write(0xEB, 2, 0x60, 0x00); //spi.write 0xEB    y1    // Center Y1 // 96
     

@@ -336,11 +336,10 @@ void APP_Tasks ( void )
 				delay_m(1500); // Minimal delay to avoid blocking too long
 				VersionSend();
 				versend_Flag = 1;
-				GlobalSetting1.Re_Temp[0] = 0x7B;
+				GlobalSetting1.Re_Temp[0] = 0x68; // 0x7B // 251124
 				GlobalSetting1.Re_Temp[1] = 0x04;
-				GlobalSetting1.Re_Temp[2] = 0x7B;
+				GlobalSetting1.Re_Temp[2] = 0x28; // 0x7B;
 				GlobalSetting1.Re_Temp[3] = 0x04;
-
 				//printf("versend_Flag_flag\r\n");
 				LED2_LOW;
 			}
