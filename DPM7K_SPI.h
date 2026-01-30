@@ -6,7 +6,7 @@
 #define FlashWriteTimeOut           150 //200
 
 #define    HW_STS       0//0//1
-#define    DP_Time      20//10
+#define    DP_Time      20//2//10
 
 extern unsigned char read_table[500];
 extern unsigned char DP_Status[4];
@@ -100,6 +100,11 @@ void FWrite_Init(void);
 void FWrite_CheckSum(void);
 
 void DPM7K_CIRCLE3(void);
+void CIRCLE3_W511_BGR131(void);
+void CIRCLE3_W511_BGR373(void);
+void CIRCLE3_W511_BGR200(void);
+
+
 void DPM7K_CIRCLE6(void);
 
 void DPM7K_ALIGN_X(void);

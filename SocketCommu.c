@@ -311,6 +311,22 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			}
 			SendAckPack(1);
 		}
+		else if(!strcmp( pPacket->FunName , "f_NEW_LOADER" ))
+		{
+			unsigned char Data[1];
+	
+			printf("f_NEW_LOADER : 0x%02X,  0x%02X \r\n", pPacket->Para1, pPacket->Para2);
+			Data[0]=0x00;
+			UTIL_SeqWrite(0x42,Config_PORT0, Data, 1);
+			UTIL_SeqWrite(0x42,Config_PORT1, Data, 1);
+
+			Data[0] = (unsigned char)pPacket->Para1;
+			UTIL_SeqWrite(0x42,TCA_Port0_OUT, Data, 1);
+			Data[0] = (unsigned char)pPacket->Para2;
+			UTIL_SeqWrite(0x42,TCA_Port1_OUT, Data, 1);
+
+			SendAckPack(1);
+		}
 		else if(!strcmp( pPacket->FunName , "f_IVSSEL_RANGE" ))  ///Para1 -> 1 ; mA, 2 : uA
 		{
             /**********************************/
@@ -576,57 +592,29 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			unsigned char   rData[255] = {0, };
 			printf("f_TP_MEASURE = %d %d %d\r\n",  pPacket->Para1, pPacket->Para2, pPacket->Para3);
 
-			if(pPacket->Para2 == 0) 		MLX90614_emissivity_Read();
+			/*if(pPacket->Para2 == 0) 		MLX90614_emissivity_Read();
 			else if(pPacket->Para2 == 1) 	MLX90614_Factory_Reset();
-			else 							MLX90614_emissivity(pPacket->Para3);
+			else 							MLX90614_emissivity(pPacket->Para3);*/
 
 			//DPM7K_MONO_PTN(pPacket->Para1, pPacket->Para2, pPacket->Para3);
 			
 			//PocbSetting.gm_Sen_Type = pPacket->Para2;
-			/*if(pPacket->Para2 == 0) 
+			if(pPacket->Para2 == 1) 
 			{
 				CIRCLE7_INIT();
-				DPM7K_ALIGN_XY();
-			}
-			else if(pPacket->Para2 == 1) 
-			{
-				CIRCLE7_INIT();
-				DPM7K_ALIGN_X();
+				CIRCLE3_W511_BGR131();
 			}
 			else if(pPacket->Para2 == 2) 
 			{
 				CIRCLE7_INIT();
-				DPM7K_ALIGN_Y();
+				CIRCLE3_W511_BGR373();
 			}
-			else if(pPacket->Para2 == 5)  
+			else if(pPacket->Para2 == 3) 
 			{
 				CIRCLE7_INIT();
-				DPM7K_CIRCLE3();
+				CIRCLE3_W511_BGR200();
 			}
-			else if(pPacket->Para2 == 6)  
-			{
-				CIRCLE7_INIT();
-				DPM7K_CIRCLE6();
-			}
-			else if(pPacket->Para2 == 7)  
-			{
-				CIRCLE7_INIT();
-				DPM7K_BOX2();
-			}
-			else if(pPacket->Para2 == 8)  
-			{
-				CIRCLE7_INIT();
-				DPM7K_BOX_DUAL();
-			}
-			else if(pPacket->Para2 == 77)  
-			{
-				I2C_SlaveScan();
-			}
-			else if(pPacket->Para2 == 99)  
-			{
-				CIRCLE7_INIT();
-				DPM7K_CIRCLE7();
-			}*/
+			
 			SendAckPack(1);
 		}
 		else if(!strcmp( pPacket->FunName , "f_LCM_INIT"))
@@ -1789,7 +1777,7 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-    unsigned char appVersioin[4] = {25,12,7,0};
+    unsigned char appVersioin[4] = {26,1,17,0};
     //unsigned char appVersioin[4] = {0, 4, 7, 19};
 
 	unsigned char szVersion[20] = {"SLOT Board"};

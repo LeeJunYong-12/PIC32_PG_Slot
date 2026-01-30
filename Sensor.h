@@ -21,6 +21,8 @@ void MLX90614_emissivity(       unsigned char   Em_Val, unsigned char CH);
 
 extern void InitRandom();
 extern void MLX90614_Temp(unsigned char CMD, unsigned char CH);
+extern void MLX90614_Temp_ALL(unsigned char CMD, unsigned char CH);
+
 extern void MLX90614_emissivity_Read(void);
 extern void MLX90614_Factory_Reset(void);
 

@@ -523,7 +523,7 @@ unsigned char ET_RDV_i2c_ReceiveByte(unsigned char ack)
 	unsigned char i;
 	unsigned char value;
 
-	REDRIVER_I2C_SDA_INPUT; //mPORTCSetPinsDigitalIn(BIT_3); // SDA INPUT
+	ET_RDV_I2C_SDA_INPUT; //mPORTCSetPinsDigitalIn(BIT_3); // SDA INPUT
 
 	for (i=0; i<8; i++)
 	{

@@ -35,13 +35,13 @@ void DPM7K_SPI_start(void)
 	DPM7K_SPI_CLK_LOW;
 	DPM7K_SPI_CS_LOW;
 	//SPI_DELAY();
-	delay_u(5);
+	delay_u(2);
 }
 
 void DPM7K_SPI_end(void)
 {
 	//SPI_DELAY();
-	delay_u(5);
+	delay_u(2);
 	//DPM7K_SPI_CLK_LOW;
 	DPM7K_SPI_CS_HIGH;
 }
@@ -69,10 +69,10 @@ void DP_SPI_TXRX3(unsigned short tx_data)
 		DP_SPI_MOSI_OUT(tx_data & bitCheckVal);
 		(bitCheckVal>>=1);
 		DPM7K_SPI_CLK_LOW;
-		delay_u(5);
+		delay_u(2);
 		DPM7K_SPI_CLK_HIGH;
 	}
-	delay_u(5);
+	delay_u(2);
 	DPM7K_SPI_CLK_LOW;
 }
 
@@ -220,14 +220,14 @@ void DP_SPI_Write(unsigned short tx_data)
 
 	for (i=0; i<9; i++)
 	{
-		delay_u(2);  // 1208
+		delay_u(1);  // 1208
 		DP_SPI_MOSI_OUT(tx_data & bitCheckVal);
 		bitCheckVal = bitCheckVal >> 1;
 		DPM7K_SPI_CLK_HIGH;
         //SPI_DELAY(); 
-		delay_u(5);  
+		delay_u(2);  
 		DPM7K_SPI_CLK_LOW;
-		delay_u(3);  // 1208
+		//delay_u(5);  
 	}
 }
 
@@ -292,7 +292,7 @@ void DP_Write(unsigned int reg, ...)
 			//printf("\r\n");
 
 			DPM7K_SPI_CS_HIGH;	 ////CS_Disable
-			delay_u(5);
+			delay_u(1);
 			DPM7K_SPI_CLK_LOW; ////SPI_CLK_Init
 			DPM7K_SPI_CS_LOW;	////CS_Enable
 
@@ -369,7 +369,7 @@ void DP_Read_Pointer(unsigned char reg, unsigned short cnt,  unsigned char *data
 			}
 			//printf("\r\n");
 			DPM7K_SPI_CS_HIGH;	 ////CS_Disable
-			delay_u(5);
+			delay_u(1);
 			DPM7K_SPI_CLK_LOW; ////SPI_CLK_Init
 			DPM7K_SPI_CS_LOW;	////CS_Enable
 
@@ -431,7 +431,7 @@ void DP_Write_Pointer(unsigned char reg, unsigned short cnt,  unsigned char *dat
 			}
 			//printf("\r\n");
 			DPM7K_SPI_CS_HIGH;	 ////CS_Disable
-			delay_u(5);
+			delay_u(1);
 			DPM7K_SPI_CLK_LOW; ////SPI_CLK_Init
 			DPM7K_SPI_CS_LOW;	////CS_Enable
 
@@ -480,18 +480,18 @@ unsigned char spi8_read(void)
 
 		DPM7K_SPI_CLK_HIGH;
 		//SPI_DELAY();
-		delay_u(5);
+		delay_u(2);
 
 		if(DPM7K_SPI_SDI)
 			r_data = r_data|1;
 		else
 			r_data = r_data|0;
 		//SPI_DELAY();
-		delay_u(5);
+		delay_u(2);
 
 		DPM7K_SPI_CLK_LOW;
  		//SPI_DELAY();
-		delay_u(5);
+		delay_u(2);
 	}
 	return r_data;
 }
@@ -2266,16 +2266,16 @@ void DP_DBV_Change(int DBV)
     //{
 		//# 			#HB0 #HB1 #HB2 #HB3  #D0  #D1  #D2	#D3  #D4  #D5  #D6	#D7  #D8  #D9  #D10 #D11 #D13 #D14 #D15 #D16 #D17 #D18 #D19 #D20 #D21 #D22 #D23 #D24 #D25 #D26 #D27 #D28 #D29 #D30 #D31 #D32  
 		//dp.sdp.md.write 0x00 0x08 0x1F 0x00 0x00 0x00 0x00 0x00 0xFF 0x9E 0x04 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00  
-		/*DP_Write(0x31, 40, 0x00, 0x20, 0x07, 0x1F, 0x00, 0x08, 0x1F, 0x00,	
+		DP_Write(0x31, 40, 0x00, 0x20, 0x07, 0x1F, 0x00, 0x08, 0x1F, 0x00,	
 					   0x00, 0x00, 0x00, 0x00, 0xFF, l_DBV_D, h_DBV_D, 0x00, 0x00, 0x00,  
 					   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,	
 					   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,	
-					   0x00, 0x00);*/  
+					   0x00, 0x00);  
     //}
 	//else
 	//{
 		//dp.write.ob 0x5104 0xFF 0x9E 0x04  
-		DP_Write(0x31, 11, 0x00, 0x20, 0x0A, 0x02, 0x04, 0x51, 0x00, 0x00, 0xFF, l_DBV_D, h_DBV_D);  
+		//DP_Write(0x31, 11, 0x00, 0x20, 0x0A, 0x02, 0x04, 0x51, 0x00, 0x00, 0xFF, l_DBV_D, h_DBV_D);  
 	//}
 
 }
@@ -2561,19 +2561,73 @@ void D970_Flash_Write_Check(void)
 }
 
 
-void DPM7K_CIRCLE3(void)
+void CIRCLE3_W511_BGR131(void)
 {
 	DP_Write(0xED, 2, 0x28, 0x05);	//spi.write 0XED HACT // 1320
 	DP_Write(0xEE, 2, 0x34, 0x0B); 	//spi.write 0XEE VACT // 2868
 
-	DP_Write(0xE2, 2, (1014>>2), (((1014<<6) & 0xFF00) >> 8));              //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
-	DP_Write(0xE3, 2, (1014>>2), 0x00);                                     //spi.write 0xE3   (r0>>2));      
-	DP_Write(0xD0, 2,((1014 & 0x03)<<4), (((1014 & 0x03)<<4) | (1014 & 0x03)));
+	DP_Write(0xE2, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));              //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
+	DP_Write(0xE3, 2, (0>>2), 0x00);                                     //spi.write 0xE3   (r0>>2));      
+	DP_Write(0xD0, 2,((0 & 0x03)<<4), (((0 & 0x03)<<4) | (0 & 0x03)));
 	//DP_Write(0xD0, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD0   ((r0&0x3)<<12) | ((g0&0x3)<<8) | ((b0&0x3)<<4) ); 
 	
-	DP_Write(0xDB, 2, ((1014 << 2)  & 0xFF), (((1014<<2)& 0xFF00) >> 8));  //spi.write 0xDB   b1 << 2           
-	DP_Write(0xDC, 2, ((1014 << 2)  & 0xFF), (((1014<<2)& 0xFF00) >> 8));  //Spi.write 0xDC   g1<<2
-	DP_Write(0xDD, 2, ((1014 << 2)  & 0xFF), (((1014<<2)& 0xFF00) >> 8));        //spi.write 0xDD	  r1 <<2
+	DP_Write(0xDB, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));  //spi.write 0xDB   b1 << 2           
+	DP_Write(0xDC, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));  //Spi.write 0xDC   g1<<2
+	DP_Write(0xDD, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));        //spi.write 0xDD	  r1 <<2
+
+	DP_Write(0xDE, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8)); 	//spi.write 0xDE	 b2 << 2
+	DP_Write(0xFE, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xFE	 g2<<2	
+	DP_Write(0xFF, 2, ((0<< 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));   //spi.write 0xFF	 r2 <<2 
+	
+	DP_Write(0xFA, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));                //spi.write 0xFA   ((g3 << 6) & 0xFF00) | (b3 >> 2)
+	DP_Write(0xFB, 2, (0>>2), 0x00);                                      //spi.write 0xFB   (r3 >> 2)
+	DP_Write(0xD2, 2, ((0 & 0x03)<<4), (((0 & 0x03)<<4) | (0 & 0x03)));
+	//DP_Write(0xD2, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD2   ((r3 & 0x3) << 12) | ((g3 & 0x3) << 8) | ((b3 & 0x3) << 4)
+	
+	DP_Write(0xFC, 2, (262>>2), (((262<<6) & 0xFF00) >> 8));                  //spi.write 0xFC   ((g4 << 6) & 0xFF00) | (b4 >> 2)
+	DP_Write(0xFD, 2, (262>>2), 0x00);                                       //spi.write 0xFD   (r4 >> 2)
+	DP_Write(0xD3, 2, ((262 & 0x03)<<4), (((262 & 0x03)<<4) | (262 & 0x03)));
+	//DP_Write(0xD3, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD3   (r4 & 0x3) << 12) | ((g4 & 0x3) << 8) | ((b4 & 0x3) << 4)
+	
+	DP_Write(0xD8, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xD8   b5 << 2
+	DP_Write(0xD9, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xD9   g5 << 2
+	DP_Write(0xDA, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xDA   r5 << 2
+	
+	DP_Write(0xF4, 2, (84 & 0xFF), ((84 & 0xFF00) >> 8));                 //spi.write 0xF4    rx0   # radius X0 
+	DP_Write(0xF5, 2, (84 & 0xFF), ((84 & 0xFF00) >> 8));                 //spi.write 0xF5    ry0   # radius Y0	
+	DP_Write(0xF6, 2, (207 & 0xFF), ((207 & 0xFF00) >> 8));                 //spi.write 0xF6    x0    # Center X0 : 101
+	DP_Write(0xF7, 2, (280 & 0xFF), ((280 & 0xFF00) >> 8));                 //spi.write 0xF7    y0    # Center Y0 : 201
+	DP_Write(0xE8, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xE8    rx1   # radius X1
+	DP_Write(0xE9, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xE9    ry1   # radius Y1
+	DP_Write(0xEA, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xEA    x1    # Center X1
+	DP_Write(0xEB, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xEB    y1    # Center Y1 
+	DP_Write(0xF0, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF0    x2       # X2(OK)
+	DP_Write(0xF1, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF1    y2(NG)   # X3(OK) 
+	DP_Write(0xF2, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF2    x3(NG)   # Y2(OK)
+	DP_Write(0xF3, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF3    y3       # Y3(OK)
+	DP_Write(0xF8, 2, (860 & 0xFF), ((860 & 0xFF00) >> 8));           //spi.write 0xF8    y4    # Y4
+	DP_Write(0xF9, 2, (1 & 0xFF), ((1 & 0xFF00) >> 8));                   //spi.write 0xF9    w     # W
+	
+	DP_Write(0xE7, 2, 0x01, 0x00);    
+	DP_Write(0xE0, 2, 0x01, 0x00);     
+	DP_Write(0xE1, 2, 0x34, 0x00);   
+
+	DP_Write(0x90, 2, 0x00, 0x00);   	//spi.write 0x90 0x0000
+}
+
+void CIRCLE3_W511_BGR373(void)
+{
+	DP_Write(0xED, 2, 0x28, 0x05);	//spi.write 0XED HACT // 1320
+	DP_Write(0xEE, 2, 0x34, 0x0B); 	//spi.write 0XEE VACT // 2868
+
+	DP_Write(0xE2, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));              //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
+	DP_Write(0xE3, 2, (0>>2), 0x00);                                     //spi.write 0xE3   (r0>>2));      
+	DP_Write(0xD0, 2,((0 & 0x03)<<4), (((0 & 0x03)<<4) | (0 & 0x03)));
+	//DP_Write(0xD0, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD0   ((r0&0x3)<<12) | ((g0&0x3)<<8) | ((b0&0x3)<<4) ); 
+	
+	DP_Write(0xDB, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));  //spi.write 0xDB   b1 << 2    // 0xF8, 0x0F       
+	DP_Write(0xDC, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));  //Spi.write 0xDC   g1<<2      // 0xF8, 0x0F 
+	DP_Write(0xDD, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));        //spi.write 0xDD	  r1 <<2 // 0xF8, 0x0F 
 
 	DP_Write(0xDE, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8)); 	//spi.write 0xDE	 b2 << 2
 	DP_Write(0xFE, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xFE	 g2<<2	
@@ -2593,10 +2647,10 @@ void DPM7K_CIRCLE3(void)
 	DP_Write(0xD9, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xD9   g5 << 2
 	DP_Write(0xDA, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xDA   r5 << 2
 	
-	DP_Write(0xF4, 2, (330 & 0xFF), ((330 & 0xFF00) >> 8));                 //spi.write 0xF4    rx0   # radius X0 
-	DP_Write(0xF5, 2, (330 & 0xFF), ((330 & 0xFF00) >> 8));                 //spi.write 0xF5    ry0   # radius Y0	
-	DP_Write(0xF6, 2, (330 & 0xFF), ((330 & 0xFF00) >> 8));                 //spi.write 0xF6    x0    # Center X0 : 101
-	DP_Write(0xF7, 2, (480 & 0xFF), ((480 & 0xFF00) >> 8));                 //spi.write 0xF7    y0    # Center Y0 : 201
+	DP_Write(0xF4, 2, (84 & 0xFF), ((84 & 0xFF00) >> 8));                 //spi.write 0xF4    rx0   # radius X0 
+	DP_Write(0xF5, 2, (84 & 0xFF), ((84 & 0xFF00) >> 8));                 //spi.write 0xF5    ry0   # radius Y0	
+	DP_Write(0xF6, 2, (207 & 0xFF), ((207 & 0xFF00) >> 8));                 //spi.write 0xF6    x0    # Center X0 : 101
+	DP_Write(0xF7, 2, (280 & 0xFF), ((280 & 0xFF00) >> 8));                 //spi.write 0xF7    y0    # Center Y0 : 201
 	DP_Write(0xE8, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xE8    rx1   # radius X1
 	DP_Write(0xE9, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xE9    ry1   # radius Y1
 	DP_Write(0xEA, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xEA    x1    # Center X1
@@ -2605,7 +2659,7 @@ void DPM7K_CIRCLE3(void)
 	DP_Write(0xF1, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF1    y2(NG)   # X3(OK) 
 	DP_Write(0xF2, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF2    x3(NG)   # Y2(OK)
 	DP_Write(0xF3, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF3    y3       # Y3(OK)
-	DP_Write(0xF8, 2, (2868 & 0xFF), ((2868 & 0xFF00) >> 8));           //spi.write 0xF8    y4    # Y4
+	DP_Write(0xF8, 2, (860 & 0xFF), ((860 & 0xFF00) >> 8));           //spi.write 0xF8    y4    # Y4
 	DP_Write(0xF9, 2, (1 & 0xFF), ((1 & 0xFF00) >> 8));                   //spi.write 0xF9    w     # W
 	
 	DP_Write(0xE7, 2, 0x01, 0x00);    
@@ -2614,6 +2668,61 @@ void DPM7K_CIRCLE3(void)
 
 	DP_Write(0x90, 2, 0x00, 0x00);   	//spi.write 0x90 0x0000
 }
+
+void CIRCLE3_W511_BGR200(void)
+{
+	DP_Write(0xED, 2, 0x28, 0x05);	//spi.write 0XED HACT // 1320
+	DP_Write(0xEE, 2, 0x34, 0x0B); 	//spi.write 0XEE VACT // 2868
+
+	DP_Write(0xE2, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));              //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
+	DP_Write(0xE3, 2, (0>>2), 0x00);                                     //spi.write 0xE3   (r0>>2));      
+	DP_Write(0xD0, 2,((0 & 0x03)<<4), (((0 & 0x03)<<4) | (0 & 0x03)));
+	//DP_Write(0xD0, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD0   ((r0&0x3)<<12) | ((g0&0x3)<<8) | ((b0&0x3)<<4) ); 
+	
+	DP_Write(0xDB, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));  //spi.write 0xDB   b1 << 2    // 0xF8, 0x0F       
+	DP_Write(0xDC, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));  //Spi.write 0xDC   g1<<2      // 0xF8, 0x0F 
+	DP_Write(0xDD, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));        //spi.write 0xDD	  r1 <<2 // 0xF8, 0x0F 
+
+	DP_Write(0xDE, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8)); 	//spi.write 0xDE	 b2 << 2
+	DP_Write(0xFE, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xFE	 g2<<2	
+	DP_Write(0xFF, 2, ((0<< 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));   //spi.write 0xFF	 r2 <<2 
+	
+	DP_Write(0xFA, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));                //spi.write 0xFA   ((g3 << 6) & 0xFF00) | (b3 >> 2)
+	DP_Write(0xFB, 2, (0>>2), 0x00);                                      //spi.write 0xFB   (r3 >> 2)
+	DP_Write(0xD2, 2, ((0 & 0x03)<<4), (((0 & 0x03)<<4) | (0 & 0x03)));
+	//DP_Write(0xD2, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD2   ((r3 & 0x3) << 12) | ((g3 & 0x3) << 8) | ((b3 & 0x3) << 4)
+	
+	DP_Write(0xFC, 2, (400>>2), (((400<<6) & 0xFF00) >> 8));                  //spi.write 0xFC   ((g4 << 6) & 0xFF00) | (b4 >> 2)
+	DP_Write(0xFD, 2, (400>>2), 0x00);                                       //spi.write 0xFD   (r4 >> 2)
+	DP_Write(0xD3, 2, ((400 & 0x03)<<4), (((400 & 0x03)<<4) | (400 & 0x03)));
+	//DP_Write(0xD3, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD3   (r4 & 0x3) << 12) | ((g4 & 0x3) << 8) | ((b4 & 0x3) << 4)
+	
+	DP_Write(0xD8, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xD8   b5 << 2
+	DP_Write(0xD9, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xD9   g5 << 2
+	DP_Write(0xDA, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xDA   r5 << 2
+	
+	DP_Write(0xF4, 2, (84 & 0xFF), ((84 & 0xFF00) >> 8));                 //spi.write 0xF4    rx0   # radius X0 
+	DP_Write(0xF5, 2, (84 & 0xFF), ((84 & 0xFF00) >> 8));                 //spi.write 0xF5    ry0   # radius Y0	
+	DP_Write(0xF6, 2, (207 & 0xFF), ((207 & 0xFF00) >> 8));                 //spi.write 0xF6    x0    # Center X0 : 101
+	DP_Write(0xF7, 2, (280 & 0xFF), ((280 & 0xFF00) >> 8));                 //spi.write 0xF7    y0    # Center Y0 : 201
+	DP_Write(0xE8, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xE8    rx1   # radius X1
+	DP_Write(0xE9, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xE9    ry1   # radius Y1
+	DP_Write(0xEA, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xEA    x1    # Center X1
+	DP_Write(0xEB, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xEB    y1    # Center Y1 
+	DP_Write(0xF0, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF0    x2       # X2(OK)
+	DP_Write(0xF1, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF1    y2(NG)   # X3(OK) 
+	DP_Write(0xF2, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF2    x3(NG)   # Y2(OK)
+	DP_Write(0xF3, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF3    y3       # Y3(OK)
+	DP_Write(0xF8, 2, (860 & 0xFF), ((860 & 0xFF00) >> 8));           //spi.write 0xF8    y4    # Y4
+	DP_Write(0xF9, 2, (1 & 0xFF), ((1 & 0xFF00) >> 8));                   //spi.write 0xF9    w     # W
+	
+	DP_Write(0xE7, 2, 0x01, 0x00);    
+	DP_Write(0xE0, 2, 0x01, 0x00);     
+	DP_Write(0xE1, 2, 0x34, 0x00);   
+
+	DP_Write(0x90, 2, 0x00, 0x00);   	//spi.write 0x90 0x0000
+}
+
 
 
 void DPM7K_CIRCLE6(void)

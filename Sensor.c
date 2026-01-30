@@ -415,10 +415,19 @@ void InitRandom()
 int MLX_Read(unsigned char addr, unsigned char cmd, unsigned char* data, unsigned char size)
 {
     if (PocbSetting.gm_MODEL_TYPE == 0)
+        return MLX_I2C_Read(addr, cmd, data, size); // CARRIER
+    else
+        return EXT_MLX_I2C_Read(addr, cmd, data, size); // ET
+}
+
+int MLX_Read_ALL(unsigned char CH, unsigned char addr, unsigned char cmd, unsigned char* data, unsigned char size)
+{
+    if (CH == 0)
         return MLX_I2C_Read(addr, cmd, data, size);
     else
         return EXT_MLX_I2C_Read(addr, cmd, data, size);
 }
+
 
 void MLX_Write(unsigned char addr, unsigned char cmd, unsigned char* data, unsigned char size)
 {
@@ -708,7 +717,7 @@ void MLX90614_Temp(unsigned char CMD, unsigned char CH)
 
     if (MLX_Read(MLX90614, CMD, tbuf, 3) != 0) {
         GlobalSetting1.C_Temp = 0;
-        SendTempPack(0, 0);
+        SendTempPack(PocbSetting.gm_MODEL_TYPE, 0);
         return;
     }
 
@@ -727,8 +736,39 @@ void MLX90614_Temp(unsigned char CMD, unsigned char CH)
         GlobalSetting1.C_Temp = 0;
     }
 
-    SendTempPack(0, GlobalSetting1.C_Temp);
+    SendTempPack(PocbSetting.gm_MODEL_TYPE, GlobalSetting1.C_Temp);
 }
+
+void MLX90614_Temp_ALL(unsigned char CMD, unsigned char CH)
+{
+    unsigned char tbuf[3];
+    unsigned char arr[5];
+    unsigned int raw;
+
+    if (MLX_Read_ALL(CH, MLX90614, CMD, tbuf, 3) != 0) {
+        GlobalSetting1.C_Temp = 0;
+        SendTempPack(CH, 0);
+        return;
+    }
+
+    arr[0] = 0xB4;
+    arr[1] = CMD;
+    arr[2] = 0xB5;
+    arr[3] = tbuf[0];
+    arr[4] = tbuf[1];
+
+    GlobalSetting1.PEC = MLX_CalcPEC(arr, 5);
+
+    if (GlobalSetting1.PEC == tbuf[2]) {
+        raw = (tbuf[1] << 8) | tbuf[0];
+        GlobalSetting1.C_Temp = (raw * 0.02f) - 273.15f;
+    } else {
+        GlobalSetting1.C_Temp = 0;
+    }
+
+    SendTempPack(CH, GlobalSetting1.C_Temp);
+}
+
 
 
 //------------------------------------------------------

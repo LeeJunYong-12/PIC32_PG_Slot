@@ -124,9 +124,20 @@ int main ( void )
         }
 
 #endif
-		if(Temp_meas_On == 1 && ETInfo.ET_Temp_chk == 1) 	// 1: Window f_current_measure2, 0:debugging
+		if(ETInfo.ET_Temp_chk == 1) 	// 1: Window f_current_measure2, 0:debugging
         {
-			MLX90614_Temp(0x07, 0);
+            if(Temp_meas_On == 1)
+			{
+				if(PocbSetting.gm_MODEL_TYPE == 3)
+				{
+					MLX90614_Temp_ALL(0x07, 0); // carrier temp
+					MLX90614_Temp_ALL(0x07, 1); // et temp
+				}
+				else
+				{
+					MLX90614_Temp(0x07, PocbSetting.gm_MODEL_TYPE); // PocbSetting.gm_MODEL_TYPE == 0 AT CARRIER, 1 AT ET
+				}
+            }
 			ETInfo.ET_Temp_chk = 0;
         }
 

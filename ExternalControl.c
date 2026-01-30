@@ -1179,7 +1179,7 @@ unsigned short  ADS8686_ADC_Dummy(char devNum, unsigned short data)
 				TI_ADC_CS_LOW;
 #endif
 
-	delay_u(2); //Nop(); 	delay_u(2); //Nop();
+	delay_u(1); //Nop(); 	delay_u(2); //Nop();
 
 	dData = 0;
 	for(cnt = 0; cnt < 16; cnt++)
@@ -1187,17 +1187,17 @@ unsigned short  ADS8686_ADC_Dummy(char devNum, unsigned short data)
 		dData <<= 1;
 
 		TI_SPI_SCK_HIGH;
-		delay_u(2); //Nop();
+		delay_u(1); //Nop();
 
 		if(TI_SPI_MISO)
 			dData |= 0x0001;
 
 		TI_SPI_SCK_LOW;
-		delay_u(2); //Nop();
+		delay_u(1); //Nop();
 	}
 
 	// convert end
-	delay_u(2); //Nop(); 	delay_u(2); //Nop();
+	delay_u(1); //Nop(); 	delay_u(2); //Nop();
 #if defined(CS_PIN_FIXED_LOW)
 				;;
 #else
@@ -1219,7 +1219,7 @@ unsigned short  ADS8686_ADC_Transmit(char devNum, unsigned short data)
 				TI_ADC_CS_LOW;
 #endif
 
-	delay_u(2); //Nop(); 	delay_u(2); //Nop();
+	delay_u(1); //Nop(); 	delay_u(2); //Nop();
 
 	dData = 0;
 	for(cnt = 0; cnt < 16; cnt++)
@@ -1237,7 +1237,7 @@ unsigned short  ADS8686_ADC_Transmit(char devNum, unsigned short data)
 	}
 
 	// convert end
-	delay_u(2); //Nop(); 	delay_u(2); //Nop();
+	delay_u(1); //Nop(); 	delay_u(2); //Nop();
 #if defined(CS_PIN_FIXED_LOW)
 				;;
 #else
@@ -1256,7 +1256,7 @@ void ADS8686_write_SPI_1Byte(unsigned char data)
 	for(i=0; i<8; i++)
 	{
 		TI_SPI_SCK_HIGH;
-		delay_u(2); //Nop(); 	delay_u(2); //Nop();
+		delay_u(1); //Nop(); 	delay_u(2); //Nop();
 		//delay_u(1);
 
 		if(0x80 & data)
@@ -1266,7 +1266,7 @@ void ADS8686_write_SPI_1Byte(unsigned char data)
 		data = data << 1;
 
 		TI_SPI_SCK_LOW;
-		delay_u(2); //Nop(); 	delay_u(2); //Nop();
+		delay_u(1); //Nop(); 	delay_u(2); //Nop();
 		//delay_u(1);
 	}
 }
@@ -1285,14 +1285,14 @@ void ADS8686_write_SPI_2Byte(unsigned char dev_num, unsigned short nRegData)
 			TI_ADC_CS_LOW;
 #endif
 
-	delay_u(2); //Nop(); 	delay_u(2); //Nop();
+	delay_u(1); //Nop(); 	delay_u(2); //Nop();
 	//delay_u(1);
 
 	ADS8686_write_SPI_1Byte(H_dat);
 	ADS8686_write_SPI_1Byte(L_dat);
 
 	// convert end
-	delay_u(2); //Nop(); 	delay_u(2); //Nop();
+	delay_u(1); //Nop(); 	delay_u(2); //Nop();
 	
 #if defined(CS_PIN_FIXED_LOW)
 				;;
@@ -1584,7 +1584,7 @@ unsigned short BremoveMinMax3(int cnt, unsigned char ch)
 void ConvstPulse_Start(void) {
     // Generate dummy CONVST pulse
     TI_CONVST_LOW; //CONVST = 1;
-    delay_u(5); // Adjust delay as needed
+    delay_u(2); // Adjust delay as needed
     TI_CONVST_HIGH; //CONVST = 0;
     //delay_u(5); // Adjust delay as needed
 
@@ -1596,20 +1596,20 @@ void ConvstPulse_Start(void) {
 void ProvideDummyConvstPulse(void) {
     // Generate dummy CONVST pulse
     TI_CONVST_HIGH; //CONVST = 1;
-    delay_u(5); // Adjust delay as needed
+    delay_u(2); // Adjust delay as needed
 
     TI_CONVST_LOW; //CONVST = 0;
-    delay_u(5); // Adjust delay as needed
+    delay_u(2); // Adjust delay as needed
 }
 
 // Provide CONVST pulse and wait for conversion
 void ProvideConvstPulseAndWait(void) {
     // Generate CONVST pulse
     TI_CONVST_HIGH; //CONVST = 1;
-    delay_u(5); // Adjust delay as needed
+    delay_u(2); // Adjust delay as needed
 
     TI_CONVST_LOW; //CONVST = 0;
-    delay_u(5); // Adjust delay as needed
+    delay_u(2); // Adjust delay as needed
 
 	// Wait for conversion to complete
     while(ADS8686_ADC_Scan_chkBusy_end(0)); //while(BUSY);
