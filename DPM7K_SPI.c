@@ -301,30 +301,23 @@ void DP_Write(unsigned int reg, ...)
 
 			DPM7K_SPI_CS_HIGH;	 ////CS_Disable
 
-			while(ncnt < 3000)
-			{
-				if(GlobalSetting1.Hz_Flag == 0)	delay_u(DP_Time);
-				else							delay_m(1);
-				Status = 1;
-				Status = DpReadForPNCStatus();
-				if(Status)	ncnt++;
-				else
-				{
-					ncnt=0;
-					//SendDPAckPack(1);
-					//printf("FW_SendDPAckPack OK \r\n");
-					break;
-				}
-				if(ncnt == 2999)
-				{
-				    //B_TimeOut = 1;
-					ncnt=0; 
-					//SendDPAckPack(0);
-					printf("DP_Write Ack NG \r\n");
-					break;
-				}
-			}
-	   	//}
+			while (ncnt < 3000)
+		    {
+		        if (GlobalSetting1.Hz_Flag == 0)
+		            delay_u(DP_Time);
+		        else
+		            delay_m(1);
+
+		        Status = DpReadForPNCStatus();
+		        if (!Status)
+		            return;     // Ack OK
+
+		        ncnt++;
+		    }
+
+		    //B_TimeOut = 1;
+		    printf("DP_Write Ack NG \r\n");
+
 	}
 	else
 	{
@@ -344,130 +337,107 @@ void DP_Write_ACK(unsigned int reg, ...)
 	;;;;
 }
 
-void DP_Read_Pointer(unsigned char reg, unsigned short cnt,  unsigned char *data)
+void DP_Read_Pointer(unsigned char reg,         unsigned short cnt, unsigned char *data)
 {
-	unsigned short i=0;
-    unsigned int ncnt =0;
-	unsigned char list[500] = {0,};
-	unsigned char Status;
+    unsigned short i;
+    unsigned int ncnt = 0;
+    unsigned char Status;
 
-	memcpy(list, data, cnt);
+    if (reg != 0x31)
+        return;
 
-	if(reg == 0x31)
-	{
-	    if(1)
-	    {
-			DPM7K_SPI_CLK_LOW; ////SPI_CLK_Init
-			DPM7K_SPI_CS_LOW;   ////CS_Enable
-			Write_Command_SPI(reg); //0x53);
+    /* SPI Write (Pointer Setting) */
+    DPM7K_SPI_CLK_LOW;
+    DPM7K_SPI_CS_LOW;
 
-			//printf("Data : ");
-			for(i=0 ; i<cnt ; i++)
-			{
-				Write_Data_SPI(list[i]);
-				//printf("0x%02X ",list[i]);
-			}
-			//printf("\r\n");
-			DPM7K_SPI_CS_HIGH;	 ////CS_Disable
-			delay_u(1);
-			DPM7K_SPI_CLK_LOW; ////SPI_CLK_Init
-			DPM7K_SPI_CS_LOW;	////CS_Enable
+    Write_Command_SPI(reg);
+    for (i = 0; i < cnt; i++)
+    {
+        Write_Data_SPI(data[i]);
+    }
 
-			Write_Command_SPI(0x30);
-			Write_Data_SPI(0x01);
+    DPM7K_SPI_CS_HIGH;
+    delay_u(1);
 
-			DPM7K_SPI_CS_HIGH;	 ////CS_Disable
+    /* Trigger Read */
+    DPM7K_SPI_CLK_LOW;
+    DPM7K_SPI_CS_LOW;
 
-			while(ncnt < 2000)
-			{
-				if(GlobalSetting1.Hz_Flag == 0)	delay_u(DP_Time);
-				else							delay_m(1);
-				Status = 1;
-				Status = DpReadForPNCStatus();
-				if(Status)	ncnt++;
-				else
-				{
-					ncnt=0;
-					//SendDPAckPack(1);
-					//printf("FW_SendDPAckPack OK \r\n");
-					break;
-				}
-				if(ncnt == 1999)
-				{
-				    B_TimeOut = 1;
-					ncnt=0; 
-					//SendDPAckPack(0);
-					printf("FW_SendDPAckPack RE_NG \r\n");
-					break;
-				}
-			}
-	   	}
-	}
+    Write_Command_SPI(0x30);
+    Write_Data_SPI(0x01);
+
+    DPM7K_SPI_CS_HIGH;
+
+    /* Ack Check */
+    while (ncnt < 2000)
+    {
+        if (GlobalSetting1.Hz_Flag == 0)
+            delay_u(DP_Time);
+        else
+            delay_m(1);
+
+        Status = DpReadForPNCStatus();
+        if (!Status)
+            return;     // Ack OK
+
+        ncnt++;
+    }
+
+    //B_TimeOut = 1;
+    printf("FW_SendDPAckPack RE_NG \r\n");
 }
 
 
-void DP_Write_Pointer(unsigned char reg, unsigned short cnt,  unsigned char *data)
+unsigned char DP_Write_Pointer(unsigned char reg,         unsigned short cnt, unsigned char *data)
 {
-	unsigned short i=0;
-    unsigned int ncnt =0;
-	unsigned char list[500] = {0,};
-	unsigned char Status;
+    unsigned short i;
+    unsigned int ncnt = 0;
+    unsigned char Status;
 
-	memcpy(list, data, cnt);
+    if (reg != 0x31)
+        return 0;
 
-	if(reg == 0x31)
-	{
-	    if(1)
-	    {
-			DPM7K_SPI_CLK_LOW; ////SPI_CLK_Init
-			DPM7K_SPI_CS_LOW;   ////CS_Enable
-			Write_Command_SPI(reg); //0x53);
+    /* SPI Write Data */
+    DPM7K_SPI_CLK_LOW;
+    DPM7K_SPI_CS_LOW;
 
-			//printf("Data : ");
-			for(i=0 ; i<cnt ; i++)
-			{
-				Write_Data_SPI(list[i]);
-				//printf("0x%02X ",list[i]);
-			}
-			//printf("\r\n");
-			DPM7K_SPI_CS_HIGH;	 ////CS_Disable
-			delay_u(1);
-			DPM7K_SPI_CLK_LOW; ////SPI_CLK_Init
-			DPM7K_SPI_CS_LOW;	////CS_Enable
+    Write_Command_SPI(reg);
+    for (i = 0; i < cnt; i++)
+    {
+        Write_Data_SPI(data[i]);
+    }
 
-			Write_Command_SPI(0x30);
-			Write_Data_SPI(0x01);
+    DPM7K_SPI_CS_HIGH;
+    delay_u(1);
 
-			DPM7K_SPI_CS_HIGH;	 ////CS_Disable
-			//delay_u(20);
+    /* Trigger Write */
+    DPM7K_SPI_CLK_LOW;
+    DPM7K_SPI_CS_LOW;
 
-			while(ncnt < 2000)
-			{
-				if(GlobalSetting1.Hz_Flag == 0)	delay_u(DP_Time);
-				else							delay_m(1);
-				Status = 1;
-				Status = DpReadForPNCStatus();
-				if(Status)	ncnt++;
-				else
-				{
-					ncnt=0;
-					//SendDPAckPack(1);
-					//printf("FW_SendDPAckPack OK \r\n");
-					break;
-				}
-				if(ncnt == 1999)
-				{
-				    //B_TimeOut = 1;
-					ncnt=0; 
-					//SendDPAckPack(0);
-					printf("DP_Write_Pointer Ack NG \r\n");
-					break;
-				}
-			}
-	   	}
-	}
+    Write_Command_SPI(0x30);
+    Write_Data_SPI(0x01);
+
+    DPM7K_SPI_CS_HIGH;
+
+    /* Ack Check */
+    while (ncnt < 2000)
+    {
+        if (GlobalSetting1.Hz_Flag == 0)
+            delay_u(DP_Time);
+        else
+            delay_m(1);
+
+        Status = DpReadForPNCStatus();
+
+        if (!Status)
+            return 1;   // Ack OK
+
+        ncnt++;
+    }
+
+    printf("DP_Write_Pointer Ack NG \r\n");
+    return 0;           // Timeout
 }
-
 
 unsigned char spi8_read(void)
 {

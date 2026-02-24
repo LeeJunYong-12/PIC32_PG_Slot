@@ -59,7 +59,7 @@ void DP_SPI_Write(unsigned short tx_data);
 
 void DP_Write_ACK(unsigned int reg, ...);
 void DP_Read_Pointer(unsigned char reg, unsigned short cnt,  unsigned char *data);
-void DP_Write_Pointer(unsigned char reg, unsigned short cnt,  unsigned char *data);
+unsigned char DP_Write_Pointer(unsigned char reg, unsigned short cnt,  unsigned char *data);
 
 
 void DP_WR_Seq_Register(unsigned char Command, unsigned char *data, unsigned short Length);

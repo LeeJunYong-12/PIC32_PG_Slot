@@ -134,6 +134,31 @@ void __attribute__((noreturn)) SoftReset(void)
 extern unsigned int  FlashWrite_T;
 extern unsigned int  FlashErase_T;
 
+static unsigned char DP_WaitAck(unsigned int timeout)
+{
+    unsigned int ncnt = 0;
+
+    while (ncnt < timeout)
+    {
+        delay_u(DP_Time);
+
+        if (!DpReadForPNCStatus())
+            return 1;   // OK
+
+        ncnt++;
+    }
+    return 0;           // Timeout
+}
+
+static void DP_Trigger(void)
+{
+    DPM7K_SPI_start();
+    Write_Command_SPI(0x30);
+    Write_Data_SPI(0x01);
+    DPM7K_SPI_end();
+}
+
+
 void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 {
     uint8_t TempSocket[sizeof(RD_PACKE)];
@@ -753,47 +778,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 	    unsigned char Status;
 		lpDP_WR_PACKET pPacket = (lpDP_WR_PACKET) pBuff;
 
-		if(!strcmp( pPacket->FunName, "f_DP_WRITE"))
-		{
-			/*TEST_LED_LOW;
-			DP_Write_Pointer(pPacket->Addr, pPacket->ParaLength,  pPacket->Data);
-			TEST_LED_HIGH;
-			SendDPAckPack(1);*/
-
-			//TEST_LED_LOW; // test
-			unsigned short ncnt = 0;
-			DP_WR_Seq_Register(pPacket->Addr, pPacket->Data, pPacket->ParaLength);
-			
-			if(pPacket->Addr == 0x30)
-			{
-				while(ncnt < 3000)
-				{
-					delay_u(DP_Time);
-					Status = 1;
-					Status = DpReadForPNCStatus();
-					if(Status)	ncnt++;
-					else
-					{
-						ncnt=0;
-						//printf("DPW_SPI_STATUS SW OK \r\n");
-
-						//TEST_LED_HIGH; // test
-						SendDPAckPack(1);
-						break;
-					}
-					if(ncnt == 2999)
-					{
-						ncnt=0; 
-						SendDPAckPack(0);
-						printf("DPW_SPI_STATUS SW NG \r\n");
-						break;
-					}
-				}
-			}
-			else if(pPacket->Addr == 0x31)	SendDPAckPack(1);
-			else	SendDPAckPack(1);
-		}
-		else if(!strcmp(pPacket->FunName, "f_DP_READ"))
+		if(!strcmp(pPacket->FunName, "f_DP_READ"))
 		{
 			printf("pPacket->Addr : 0x%02X, pPacket->Data : 0x%02X, RE_Length : %d, mode : %d \r\n",	pPacket->Addr, pPacket->Data[0], pPacket->Data[1], pPacket->Data[2]);
 			DP_RE_Seq_Register(pPacket->Addr, pPacket->Data);
@@ -805,85 +790,68 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			DP_Write(0x31, 4, 0x08, 0x10, 0x01, 0x00);  
 			SendDPAckPack(1);
      	}	
-		else if(!strcmp( pPacket->FunName, "f_EOM_WR"))
+	
+		else if (!strcmp(pPacket->FunName, "f_DP_WRITE"))
 		{
-		    unsigned short ncnt = 0;
-            if(pPacket->Addr == 0x31)
-            {
-            	DP_WR_Seq_Register(pPacket->Addr, pPacket->Data, pPacket->ParaLength);
-
-				DPM7K_SPI_start();		
-				Write_Command_SPI(0x30); 
-				Write_Data_SPI(0x01);
-				DPM7K_SPI_end();
-
-				while(ncnt < 2000)
+			DP_WR_Seq_Register(pPacket->Addr, pPacket->Data, pPacket->ParaLength);
+		
+			if (pPacket->Addr == 0x30)
+			{
+				if (DP_WaitAck(3000))
+					SendDPAckPack(1);
+				else
 				{
-				    delay_u(DP_Time);
-					Status = 1;
-					Status = DpReadForPNCStatus();//DPM_Status_read();
-					if(Status)	ncnt++;
-				    else
-					{
-						ncnt=0;
-						//printf("DPW_SPI_STATUS SW OK \r\n");
-						SendDPAckPack(1);
-						break;
-				    }
-					if(ncnt == 1999)
-					{
-						ncnt=0;	
-						SendDPAckPack(0);
-						printf("DPW_SPI_STATUS SW NG \r\n");
-						break;
-					}
-				}  
-            }
-			else	SendDPAckPack(1);
-		}
-		else if(!strcmp(pPacket->FunName, "f_EOM_RD"))
-		{
-			unsigned short ncnt = 0;
-			int i=0;
-            if(pPacket->Addr == 0x31)
-            {
-            	DP_WR_Seq_Register(pPacket->Addr, pPacket->Data, pPacket->ParaLength);
-
-				DPM7K_SPI_start();		
-				Write_Command_SPI(0x30); 
-				Write_Data_SPI(0x01);
-				DPM7K_SPI_end();
-				
-				while(ncnt < 2000)
-				{
-				    delay_u(DP_Time);
-					Status = 1;
-					Status = DpReadForPNCStatus();
-					if(Status)	ncnt++;
-				    else
-					{
-						ncnt=0;
-						break;
-				    }
-					if(ncnt == 1999)
-					{
-						ncnt=0;	
-						printf("DPW_SPI_STATUS SW NG \r\n");
-						break;
-					}
+					SendDPAckPack(0);
+					printf("DPW_SPI_STATUS SW NG \r\n");
 				}
-		    }
+			}
+			else
+			{
+				SendDPAckPack(1);
+			}
+		}
+		else if (!strcmp(pPacket->FunName, "f_EOM_WR"))
+		{
+			if (pPacket->Addr == 0x31)
+			{
+				DP_WR_Seq_Register(pPacket->Addr, pPacket->Data, pPacket->ParaLength);
+				DP_Trigger();
+		
+				if (DP_WaitAck(2000))
+					SendDPAckPack(1);
+				else
+				{
+					SendDPAckPack(0);
+					printf("DPW_SPI_STATUS SW NG \r\n");
+				}
+			}
+			else
+			{
+				SendDPAckPack(1);
+			}
+		}
+		else if (!strcmp(pPacket->FunName, "f_EOM_RD"))
+		{
+			int i;
+		
+			if (pPacket->Addr == 0x31)
+			{
+				DP_WR_Seq_Register(pPacket->Addr, pPacket->Data, pPacket->ParaLength);
+				DP_Trigger();
+				DP_WaitAck(2000);	// 결과와 무관
+			}
+		
+			/* Read Data */
 			DPM7K_SPI_start();
-			
 			Write_Command_SPI(0x33);
 			Write_Command_SPI(0xFA);
-			
-			for(i=0;i<pPacket->Data[3];i++)
+		
+			for (i = 0; i < pPacket->Data[3]; i++)
 			{
-				read_table[i]= spi8_read(); 
+				read_table[i] = spi8_read();
 			}
 			DPM7K_SPI_end();
-
+		
 			SendDPRDPack(read_table, pPacket->Data[3]);
 		}
 		else if(!strcmp(pPacket->FunName, "f_DP_STACT_CHK"))
@@ -1001,8 +969,9 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			data[6] = (pPacket->Addr >> 16) & 0xFF;
 			data[7] = (pPacket->Addr >> 24) & 0xFF;
 			memcpy(&data[8], pPacket->Data, pPacket->ParaLength);
-			DP_Write_Pointer(0x31, (pPacket->ParaLength + 8), data);
-			SendOCAckPack(pPacket->flag); /////////////////////////////////
+			if(DP_Write_Pointer(0x31, (pPacket->ParaLength + 8), data))		SendOCAckPack(pPacket->flag);
+			else 															SendOCAckPack(_NG);
+			/////////////////////////////////
 		}
 		else if(strncmp(pPacket->FunName, "dp.write.off", 12) == 0) 
 		{
@@ -1040,8 +1009,8 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 				data[7] = (pPacket->Addr >> 24) & 0xFF;
 			}
 			memcpy(&data[8], pPacket->Data, pPacket->ParaLength);
-			DP_Write_Pointer(0x31, (pPacket->ParaLength + 8), data);
-			SendOCAckPack(pPacket->flag);
+			if(DP_Write_Pointer(0x31, (pPacket->ParaLength + 8), data))		SendOCAckPack(pPacket->flag);
+			else 															SendOCAckPack(_NG);
 		}
 		else if (strncmp(pPacket->FunName, "dp.read", 7) == 0) 
 		{
@@ -1173,8 +1142,8 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			data[7] = 0x00;
 
 			memcpy(&data[8], pPacket->Data, pPacket->ParaLength);
-			DP_Write_Pointer(0x31, (pPacket->ParaLength + 8), data);
-			SendOCAckPack(pPacket->flag);
+			if(DP_Write_Pointer(0x31, (pPacket->ParaLength + 8), data))		SendOCAckPack(pPacket->flag);
+			else 															SendOCAckPack(_NG);
 		}
 		else if(strncmp(pPacket->FunName, "x2846.spi.write", 15) == 0) 
 		{
@@ -1777,7 +1746,7 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-    unsigned char appVersioin[4] = {26,1,17,0};
+    unsigned char appVersioin[4] = {26,1,22,0};
     //unsigned char appVersioin[4] = {0, 4, 7, 19};
 
 	unsigned char szVersion[20] = {"SLOT Board"};
