@@ -1242,7 +1242,8 @@ void TCA9555_INIT(void)
 	unsigned char Data[2];
 
 	slaveAddr = TCA9555;
-	Data[0]=0x00;
+	//Data[0] = 0x0F; // 0x00 -> 0x0F
+	Data[0] = 0x04;
 	UTIL_SeqWrite(slaveAddr, Config_PORT1, Data, 1); // PORT1 OUTPUT SET
 }
 

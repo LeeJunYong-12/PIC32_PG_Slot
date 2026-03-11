@@ -1746,7 +1746,8 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-    unsigned char appVersioin[4] = {26,1,22,0};
+	unsigned char appVersioin[4] = {26,2,24,0};
+    //unsigned char appVersioin[4] = {26,1,22,0};
     //unsigned char appVersioin[4] = {0, 4, 7, 19};
 
 	unsigned char szVersion[20] = {"SLOT Board"};
