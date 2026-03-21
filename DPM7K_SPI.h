@@ -103,9 +103,13 @@ void DPM7K_CIRCLE3(void);
 void CIRCLE3_W511_BGR131(void);
 void CIRCLE3_W511_BGR373(void);
 void CIRCLE3_W511_BGR200(void);
+void CIRCLE3_W374(char hv);
+void CIRCLE3_W511(char hv);
 
 
-void DPM7K_CIRCLE6(void);
+
+
+void DPM7K_CIRCLE6(char h0, char h1, char w0, char w1, char w2, char w3);
 
 void DPM7K_ALIGN_X(void);
 void DPM7K_ALIGN_Y(void);

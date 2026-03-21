@@ -1500,7 +1500,7 @@ unsigned char D99X_EEP_QRCode_Read(unsigned char *Result)
 	//dp.write 0x0451 0x81  
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0x51, 0x04, 0x00, 0x00, 0x81);  
 	  
-	//dp.write.ob 0xC0E9 0x00   # code 추가 됨  
+	//dp.write.ob 0xC0E9 0x00   # code 추�? ?? 
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0xE9, 0xC0, 0x00, 0x00, 0x00);  
 	
 	//## Seq2 flash load setting ##  
@@ -1706,7 +1706,7 @@ unsigned char D99X_EEP_CarrierJig_Read(unsigned char *Result)
 	//dp.write 0x0451 0x81  
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0x51, 0x04, 0x00, 0x00, 0x81);  
 	  
-	//dp.write.ob 0xC0E9 0x00   # code 추가 됨  
+	//dp.write.ob 0xC0E9 0x00   # code 추�? ?? 
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0xE9, 0xC0, 0x00, 0x00, 0x00);  
 	
 	//## Seq2 flash load setting ##  
@@ -1912,7 +1912,7 @@ unsigned char D99X_EEP_uFlex_Read(unsigned char *Result)
 	//dp.write 0x0451 0x81  
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0x51, 0x04, 0x00, 0x00, 0x81);  
 	  
-	//dp.write.ob 0xC0E9 0x00   # code 추가 됨  
+	//dp.write.ob 0xC0E9 0x00   # code 추�? ?? 
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0xE9, 0xC0, 0x00, 0x00, 0x00);  
 	
 	//## Seq2 flash load setting ##  
@@ -2533,8 +2533,8 @@ void D970_Flash_Write_Check(void)
 
 void CIRCLE3_W511_BGR131(void)
 {
-	DP_Write(0xED, 2, 0x28, 0x05);	//spi.write 0XED HACT // 1320
-	DP_Write(0xEE, 2, 0x34, 0x0B); 	//spi.write 0XEE VACT // 2868
+	//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
 
 	DP_Write(0xE2, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));              //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
 	DP_Write(0xE3, 2, (0>>2), 0x00);                                     //spi.write 0xE3   (r0>>2));      
@@ -2587,8 +2587,8 @@ void CIRCLE3_W511_BGR131(void)
 
 void CIRCLE3_W511_BGR373(void)
 {
-	DP_Write(0xED, 2, 0x28, 0x05);	//spi.write 0XED HACT // 1320
-	DP_Write(0xEE, 2, 0x34, 0x0B); 	//spi.write 0XEE VACT // 2868
+	//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
 
 	DP_Write(0xE2, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));              //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
 	DP_Write(0xE3, 2, (0>>2), 0x00);                                     //spi.write 0xE3   (r0>>2));      
@@ -2641,8 +2641,8 @@ void CIRCLE3_W511_BGR373(void)
 
 void CIRCLE3_W511_BGR200(void)
 {
-	DP_Write(0xED, 2, 0x28, 0x05);	//spi.write 0XED HACT // 1320
-	DP_Write(0xEE, 2, 0x34, 0x0B); 	//spi.write 0XEE VACT // 2868
+	//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT  
 
 	DP_Write(0xE2, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));              //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
 	DP_Write(0xE3, 2, (0>>2), 0x00);                                     //spi.write 0xE3   (r0>>2));      
@@ -2693,12 +2693,122 @@ void CIRCLE3_W511_BGR200(void)
 	DP_Write(0x90, 2, 0x00, 0x00);   	//spi.write 0x90 0x0000
 }
 
+void CIRCLE3_W374(char hv)
+{	//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
 
+	DP_Write(0xE2, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));              //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
+	DP_Write(0xE3, 2, (0>>2), 0x00);                                     //spi.write 0xE3   (r0>>2));      
+	DP_Write(0xD0, 2,((0 & 0x03)<<4), (((0 & 0x03)<<4) | (0 & 0x03)));
+	//DP_Write(0xD0, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD0   ((r0&0x3)<<12) | ((g0&0x3)<<8) | ((b0&0x3)<<4) ); 
+	
+	DP_Write(0xDB, 2, ((768 << 2)  & 0xFF), (((768<<2)& 0xFF00) >> 8));  //spi.write 0xDB   b1 << 2           
+	DP_Write(0xDC, 2, ((768 << 2)  & 0xFF), (((768<<2)& 0xFF00) >> 8));  //Spi.write 0xDC   g1<<2
+	DP_Write(0xDD, 2, ((768 << 2)  & 0xFF), (((768<<2)& 0xFF00) >> 8));        //spi.write 0xDD	  r1 <<2
 
-void DPM7K_CIRCLE6(void)
+	DP_Write(0xDE, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8)); 	//spi.write 0xDE	 b2 << 2
+	DP_Write(0xFE, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xFE	 g2<<2	
+	DP_Write(0xFF, 2, ((0<< 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));   //spi.write 0xFF	 r2 <<2 
+	
+	DP_Write(0xFA, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));                //spi.write 0xFA   ((g3 << 6) & 0xFF00) | (b3 >> 2)
+	DP_Write(0xFB, 2, (0>>2), 0x00);                                      //spi.write 0xFB   (r3 >> 2)
+	DP_Write(0xD2, 2, ((0 & 0x03)<<4), (((0 & 0x03)<<4) | (0 & 0x03)));
+	//DP_Write(0xD2, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD2   ((r3 & 0x3) << 12) | ((g3 & 0x3) << 8) | ((b3 & 0x3) << 4)
+	
+	DP_Write(0xFC, 2, (746>>2), (((746<<6) & 0xFF00) >> 8));                  //spi.write 0xFC   ((g4 << 6) & 0xFF00) | (b4 >> 2)
+	DP_Write(0xFD, 2, (746>>2), 0x00);                                       //spi.write 0xFD   (r4 >> 2)
+	DP_Write(0xD3, 2, ((746 & 0x03)<<4), (((746 & 0x03)<<4) | (746 & 0x03)));
+	//DP_Write(0xD3, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD3   (r4 & 0x3) << 12) | ((g4 & 0x3) << 8) | ((b4 & 0x3) << 4)
+	
+	DP_Write(0xD8, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xD8   b5 << 2
+	DP_Write(0xD9, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xD9   g5 << 2
+	DP_Write(0xDA, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xDA   r5 << 2
+	
+	DP_Write(0xF4, 2, (200 & 0xFF), ((200 & 0xFF00) >> 8));                 //spi.write 0xF4    rx0   # radius X0 
+	DP_Write(0xF5, 2, (200 & 0xFF), ((200 & 0xFF00) >> 8));                 //spi.write 0xF5    ry0   # radius Y0	
+	DP_Write(0xF6, 2, (207 & 0xFF), ((207 & 0xFF00) >> 8));                 //spi.write 0xF6    x0    # Center X0 : 101
+	DP_Write(0xF7, 2, (273 & 0xFF), ((273 & 0xFF00) >> 8));                 //spi.write 0xF7    y0    # Center Y0 : 201
+	DP_Write(0xE8, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xE8    rx1   # radius X1
+	DP_Write(0xE9, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xE9    ry1   # radius Y1
+	DP_Write(0xEA, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xEA    x1    # Center X1
+	DP_Write(0xEB, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xEB    y1    # Center Y1 
+	DP_Write(0xF0, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF0    x2       # X2(OK)
+	DP_Write(0xF1, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF1    y2(NG)   # X3(OK) 
+	DP_Write(0xF2, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF2    x3(NG)   # Y2(OK)
+	DP_Write(0xF3, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF3    y3       # Y3(OK)
+	DP_Write(0xF8, 2, (877 & 0xFF), ((877 & 0xFF00) >> 8));           //spi.write 0xF8    y4    # Y4
+	DP_Write(0xF9, 2, (1 & 0xFF), ((1 & 0xFF00) >> 8));                   //spi.write 0xF9    w     # W
+
+	if(hv == 0)	DP_Write(0xE7, 2, 0x01, 0x00); 
+	else        DP_Write(0xE7, 2, 0x00, 0x00); 
+	DP_Write(0xE0, 2, 0x01, 0x00);     
+	DP_Write(0xE1, 2, 0x34, 0x00);   
+
+	DP_Write(0x90, 2, 0x00, 0x00);   	//spi.write 0x90 0x0000
+}
+
+void CIRCLE3_W511(char hv)
 {
-	DP_Write(0xED, 2, 0x28, 0x05);	//spi.write 0XED HACT // 1320
-	DP_Write(0xEE, 2, 0x34, 0x0B); 	//spi.write 0XEE VACT // 2868
+	//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
+
+	DP_Write(0xE2, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));              //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
+	DP_Write(0xE3, 2, (0>>2), 0x00);                                     //spi.write 0xE3   (r0>>2));      
+	DP_Write(0xD0, 2,((0 & 0x03)<<4), (((0 & 0x03)<<4) | (0 & 0x03)));
+	//DP_Write(0xD0, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD0   ((r0&0x3)<<12) | ((g0&0x3)<<8) | ((b0&0x3)<<4) ); 
+	
+	DP_Write(0xDB, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));  //spi.write 0xDB   b1 << 2    // 0xF8, 0x0F       
+	DP_Write(0xDC, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));  //Spi.write 0xDC   g1<<2      // 0xF8, 0x0F 
+	DP_Write(0xDD, 2, ((1022 << 2)  & 0xFF), (((1022<<2)& 0xFF00) >> 8));        //spi.write 0xDD	  r1 <<2 // 0xF8, 0x0F 
+
+	DP_Write(0xDE, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8)); 	//spi.write 0xDE	 b2 << 2
+	DP_Write(0xFE, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xFE	 g2<<2	
+	DP_Write(0xFF, 2, ((0<< 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));   //spi.write 0xFF	 r2 <<2 
+	
+	DP_Write(0xFA, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));                //spi.write 0xFA   ((g3 << 6) & 0xFF00) | (b3 >> 2)
+	DP_Write(0xFB, 2, (0>>2), 0x00);                                      //spi.write 0xFB   (r3 >> 2)
+	DP_Write(0xD2, 2, ((0 & 0x03)<<4), (((0 & 0x03)<<4) | (0 & 0x03)));
+	//DP_Write(0xD2, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD2   ((r3 & 0x3) << 12) | ((g3 & 0x3) << 8) | ((b3 & 0x3) << 4)
+	
+	DP_Write(0xFC, 2, (746>>2), (((746<<6) & 0xFF00) >> 8));                  //spi.write 0xFC   ((g4 << 6) & 0xFF00) | (b4 >> 2)
+	DP_Write(0xFD, 2, (746>>2), 0x00);                                       //spi.write 0xFD   (r4 >> 2)
+	DP_Write(0xD3, 2, ((746 & 0x03)<<4), (((746 & 0x03)<<4) | (746 & 0x03)));
+	//DP_Write(0xD3, 2, 0x30, 0x33);    //spi.write 0xD0 0x2220               //spi.write 0xD3   (r4 & 0x3) << 12) | ((g4 & 0x3) << 8) | ((b4 & 0x3) << 4)
+	
+	DP_Write(0xD8, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xD8   b5 << 2
+	DP_Write(0xD9, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xD9   g5 << 2
+	DP_Write(0xDA, 2, ((0 << 2)  & 0xFF), (((0<<2)& 0xFF00) >> 8));  //spi.write 0xDA   r5 << 2
+	
+	DP_Write(0xF4, 2, (200 & 0xFF), ((200 & 0xFF00) >> 8));                 //spi.write 0xF4    rx0   # radius X0 
+	DP_Write(0xF5, 2, (200 & 0xFF), ((200 & 0xFF00) >> 8));                 //spi.write 0xF5    ry0   # radius Y0	
+	DP_Write(0xF6, 2, (207 & 0xFF), ((207 & 0xFF00) >> 8));                 //spi.write 0xF6    x0    # Center X0 : 101
+	DP_Write(0xF7, 2, (273 & 0xFF), ((273 & 0xFF00) >> 8));                 //spi.write 0xF7    y0    # Center Y0 : 201
+	DP_Write(0xE8, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xE8    rx1   # radius X1
+	DP_Write(0xE9, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xE9    ry1   # radius Y1
+	DP_Write(0xEA, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xEA    x1    # Center X1
+	DP_Write(0xEB, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));                 //spi.write 0xEB    y1    # Center Y1 
+	DP_Write(0xF0, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF0    x2       # X2(OK)
+	DP_Write(0xF1, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF1    y2(NG)   # X3(OK) 
+	DP_Write(0xF2, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF2    x3(NG)   # Y2(OK)
+	DP_Write(0xF3, 2, (0 & 0xFF), ((0 & 0xFF00) >> 8));              //spi.write 0xF3    y3       # Y3(OK)
+	DP_Write(0xF8, 2, (877 & 0xFF), ((877 & 0xFF00) >> 8));           //spi.write 0xF8    y4    # Y4
+	DP_Write(0xF9, 2, (10 & 0xFF), ((10 & 0xFF00) >> 8));                   //spi.write 0xF9    w     # W
+	
+	if(hv == 0)	DP_Write(0xE7, 2, 0x01, 0x00); 
+	else        DP_Write(0xE7, 2, 0x00, 0x00); 
+
+	DP_Write(0xE0, 2, 0x01, 0x00);     
+	DP_Write(0xE1, 2, 0x34, 0x00);   
+
+	DP_Write(0x90, 2, 0x00, 0x00);   	//spi.write 0x90 0x0000
+}
+
+
+void DPM7K_CIRCLE6(char h0, char h1, char w0, char w1, char w2, char w3)
+{
+	char type;
+	//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
 
 	DP_Write(0xE2, 2, (1014>>2), (((1014<<6) & 0xFF00) >> 8));              //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
 	DP_Write(0xE3, 2, (1014>>2), 0x00);                                     //spi.write 0xE3   (r0>>2));   
@@ -2732,7 +2842,16 @@ void DPM7K_CIRCLE6(void)
 	//spi.write 0x31 0x00 0x38 0x00 0x00 0xXX 0xXX 0xXX # w00 w01 h/v w10 w11 h/v 
 	//Spi.write 0x30 0x01
 
-	DP_Write(0x31, 7, 0x00, 0x38, 0x00, 0x00, 0x03, 0x13, 0x55);  // w00 : 3, w01 : 1, h w10 : 5, w11 : 5 , h
+	//CIRCLE_HV[2] "h" 1 ,	"v"  0 
+	if(h0 == 0 && h1 == 0)		type = 0x03; // (v,v)
+	else if(h0 == 1 && h1 == 0)	type = 0x02; // (h,v)
+	else if(h0 == 0 && h1 == 1)	type = 0x01; // (v,h)
+	else						type = 0x00; // (h,h)
+	
+	char w00 = w0 + (16*w1);
+	char w11 = w2 + (16*w3);
+		
+	DP_Write(0x31, 7, 0x00, 0x38, 0x00, 0x00, type, w00, w11);	
 
 	DP_Write(0xE0, 2, 0x01, 0x00);     
 	DP_Write(0xE1, 2, 0x37, 0x00);   
@@ -2745,8 +2864,8 @@ void DPM7K_ALIGN_X(void)
     //              r0     r1     r2     r3           r4     r5     x0 y0 rx0 ry0 x1  y1 rx1 rx2  x2  y2  x3  y3   y4   w
     //image.circle3 0 0 0  0 0 0  0 0 0  746 746 746  0 0 0  0 0 0  0  0  0   0   207 96 34  34   206 0   274 2868 2868 1 # D994 UDIR 3pi X
     //image.circle3 0 0 0  0 0 0  0 0 0  746 746 746  0 0 0  0 0 0  0  0  0   0   207 96 34  34   206 500 207 2868 2868 1 # D994 UDIR 3pi
-    DP_Write(0xED, 2, 0x28, 0x05);    //spi.write 0XED HACT // 1320
-    DP_Write(0xEE, 2, 0x34, 0x0B); //spi.write 0XEE VACT // 2868
+	//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
     
     DP_Write(0xE2, 2, 0x00, 0x00); //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2))                 
     DP_Write(0xE3, 2, 0x00, 0x00); //spi.write 0xE3   (r0>>2));            
@@ -2795,8 +2914,8 @@ void DPM7K_ALIGN_Y(void)
 {
     //              r0     r1     r2           r3     r4     r5     x0 y0 rx0 ry0 x1  y1 rx1 rx2  x2  y2  x3  y3   y4   w
     //image.circle3 0 0 0  0 0 0  746 746 746  0 0 0  0 0 0  0 0 0  0  0  0   0   207 96 34  34   0   0   0   0    2868 1 # D994 UDIR 3pi Y
-    DP_Write(0xED, 2, 0x28, 0x05); //spi.write 0XED HACT // 1320
-    DP_Write(0xEE, 2, 0x34, 0x0B); //spi.write 0XEE VACT // 2868
+	//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
     
     DP_Write(0xE2, 2, 0x00, 0x00); //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2))                 
     DP_Write(0xE3, 2, 0x00, 0x00); //spi.write 0xE3   (r0>>2));            
@@ -2845,8 +2964,8 @@ void DPM7K_ALIGN_XY(void)
 {
     //              r0     r1     r2             r3           r4     r5     x0 y0 rx0 ry0 x1  y1 rx1 rx2  x2  y2  x3  y3   y4   w
     //image.circle3 0 0 0  0 0 0  1022 1022 1022 746 746 746  0 0 0  0 0 0  0  0  0   0   207 96 34  34   206 500 274 2868 2868 1 # D994 UDIR 3pi XY
-    DP_Write(0xED, 2, 0x28, 0x05); //spi.write 0XED HACT // 1320
-    DP_Write(0xEE, 2, 0x34, 0x0B); //spi.write 0XEE VACT // 2868
+	//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
     
     DP_Write(0xE2, 2, 0x00, 0x00); //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2))                 
     DP_Write(0xE3, 2, 0x00, 0x00); //spi.write 0xE3   (r0>>2));            
@@ -2893,9 +3012,8 @@ void DPM7K_ALIGN_XY(void)
 
 void DPM7K_BOX2(void)
 {
-
-	DP_Write(0xE5, 2, 0x28, 0x05);	//spi.write 0xE5   width	 HACT // 1320
-	DP_Write(0xE6, 2, 0x34, 0x0B);	//spi.write 0xE6   height    VACT // 2868
+	//DP_Write(0xE5, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xE5   width	 HACT 
+	//DP_Write(0xE6, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xE6   height	 VACT 
 	
 	DP_Write(0xE2, 2, (510>>2), (((510<<6) & 0xFF00) >> 8));		//spi.write 0xE2	 ((box_g<<6) & 0xFF00 | (box_b>>2) )				   
 	DP_Write(0xE3, 2, (510>>2), 0x00);								//spi.write 0xE3	 (box_r>>2));		
@@ -2927,8 +3045,8 @@ void DPM7K_BOX2(void)
 
 void DPM7K_BOX_DUAL(void)
 {
-	DP_Write(0xE5, 2, 0x28, 0x05);	//spi.write 0xE5   width	 HACT // 1320
-	DP_Write(0xE6, 2, 0x34, 0x0B);	//spi.write 0xE6   height    VACT // 2868
+	//DP_Write(0xE5, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xE5   width	 HACT 
+	//DP_Write(0xE6, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xE6   height	 VACT 
 
 	DP_Write(0xE2, 2, (510>>2), (((510<<6) & 0xFF00) >> 8));		//spi.write 0xE2	 ((box_g<<6) & 0xFF00 | (box_b>>2) )				   
 	DP_Write(0xE3, 2, (510>>2), 0x00);								//spi.write 0xE3	 (box_r>>2));			
@@ -2960,8 +3078,8 @@ void DPM7K_BOX_DUAL(void)
 
 void DPM7K_MONO_PTN(int R, int G, int B)
 {
-	DP_Write(0xE5, 2, 0x28, 0x05);	//spi.write 0xE5   width	 HACT // 1320
-	DP_Write(0xE6, 2, 0x34, 0x0B);	//spi.write 0xE6   height	 VACT // 2868
+	//DP_Write(0xE5, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xE5   width	 HACT 
+	//DP_Write(0xE6, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xE6   height	 VACT 
 
 	DP_Write(0xE2, 2, (B>>2), (((G<<6) & 0xFF00) >> 8)); //spi.write 0xE2	 ((box_g<<6) & 0xFF00 | (box_b>>2) )				   
 	DP_Write(0xE3, 2, (R>>2), 0x00); 						//spi.write 0xE3	 (box_r>>2));			
@@ -3154,8 +3272,8 @@ void DPM7K_CIRCLE7(void)
     //image.circle7 r0       r1       r2       r3         r4         r5         x0  y0  rx0 ry0 y1
 	//image.circle7 255 0 0  0 255 0  0 0 255  255 255 0  0 255 255  255 0 255  200 300 400 500 1500
 
-	DP_Write(0xED, 2, 0x28, 0x05);	//spi.write 0XED HACT // 1320
-	DP_Write(0xEE, 2, 0x34, 0x0B); 	//spi.write 0XEE VACT // 2868
+	//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
 
 	DP_Write(0xE2, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));                        //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
 	DP_Write(0xE3, 2, (255>>2), 0x00);                                            //spi.write 0xE3   (r0>>2));            

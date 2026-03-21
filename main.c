@@ -375,6 +375,12 @@ void TOTAL_Initialized(void)
 		gSetPower.VlimitValue[i][1] = 9999999;
 	}
 	PocbSetting.gm_MODEL_TYPE = 0; // Carrier Temp Sensor
+
+	ModeInfo.gm_HSize_hbyte = 0;
+	ModeInfo.gm_HSize_lbyte = 0;
+	
+	ModeInfo.gm_VSize_hbyte = 0;
+	ModeInfo.gm_VSize_lbyte = 0;
     //Video_ON;
 }
 

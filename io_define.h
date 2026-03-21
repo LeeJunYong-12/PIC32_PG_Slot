@@ -647,6 +647,13 @@ typedef struct
     unsigned short      gm_TOUCH_PERIOD;
 
     unsigned short      gm_PTN_ROLL_PERIOD;
+	
+	unsigned char       gm_HSize_hbyte;
+	unsigned char       gm_HSize_lbyte;
+	
+	unsigned char       gm_VSize_hbyte;
+	unsigned char       gm_VSize_lbyte;
+
 } ModeInfoValue, *lpModeInfoValue;
 
 typedef struct {

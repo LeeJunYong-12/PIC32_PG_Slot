@@ -86,7 +86,6 @@ unsigned char CARR_Data_string[] = "CARRIERID_TEMP_1";
 unsigned char UFLEX_Data_string[] = "UFLEX_TEMP_ABCDEFGHIJK";
 #endif
 
-
 void SLOT_PWR_OFF(void)
 {
 	 M_GPIO1_LOW; 
@@ -186,6 +185,24 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		{
 			printf("m_IO_VOLT_LEVEL  Para1=%d \r\n",  pPacket->Para1 );
 			IOSET_spi_write(pPacket->Para1);
+			SendAckPack(1);
+		}
+		else if(!strcmp( pPacket->FunName , "m_DPM7K_H_SIZE" ))
+		{
+			printf("m_DPM7K_H_SIZE  Para1=%d \r\n",  pPacket->Para1 );
+
+			ModeInfo.gm_HSize_hbyte = (pPacket->Para1 >> 8) & 0xFF; // 상위 바이트
+    		ModeInfo.gm_HSize_lbyte = pPacket->Para1 & 0xFF;       // 하위 바이트
+
+			SendAckPack(1);
+		}
+		else if(!strcmp( pPacket->FunName , "m_DPM7K_V_SIZE" ))
+		{
+			printf("m_DPM7K_V_SIZE  Para1=%d \r\n",  pPacket->Para1 );
+			
+			ModeInfo.gm_VSize_hbyte = (pPacket->Para1 >> 8) & 0xFF; // 상위 바이트
+    		ModeInfo.gm_VSize_lbyte = pPacket->Para1 & 0xFF;       // 하위 바이트
+
 			SendAckPack(1);
 		}
 		else if(!strncmp( pPacket->FunName , "f_PORT_GPO",10))
@@ -624,20 +641,57 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			//DPM7K_MONO_PTN(pPacket->Para1, pPacket->Para2, pPacket->Para3);
 			
 			//PocbSetting.gm_Sen_Type = pPacket->Para2;
-			if(pPacket->Para2 == 1) 
+			if(pPacket->Para1 == 5)
+			{
+				DP_Write(0xE5, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xE5   width	 HACT 
+				DP_Write(0xE6, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xE6   height	 VACT 
+			}
+			else if(pPacket->Para1 == 6)
+			{
+				DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+				DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
+			}
+			else{}
+		
+			if(pPacket->Para2 == 10) 
 			{
 				CIRCLE7_INIT();
-				CIRCLE3_W511_BGR131();
+				DPM7K_MONO_PTN(511,0,0);
 			}
 			else if(pPacket->Para2 == 2) 
 			{
 				CIRCLE7_INIT();
-				CIRCLE3_W511_BGR373();
+				DPM7K_MONO_PTN(0,511,0);
 			}
 			else if(pPacket->Para2 == 3) 
 			{
 				CIRCLE7_INIT();
-				CIRCLE3_W511_BGR200();
+				DPM7K_MONO_PTN(0,0,511);
+			}
+			else if(pPacket->Para2 == 4) 
+			{
+				CIRCLE7_INIT();
+				DPM7K_BOX2();
+			}
+			else if(pPacket->Para2 == 5) 
+			{
+				CIRCLE7_INIT();
+				DPM7K_BOX_DUAL();
+			}
+			else if(pPacket->Para2 == 6) 
+			{
+				CIRCLE7_INIT();
+				CIRCLE3_W374(pPacket->Para1);
+			}
+			else if(pPacket->Para2 == 7) 
+			{
+				CIRCLE7_INIT();
+				CIRCLE3_W511(pPacket->Para1);
+			}
+			else if(pPacket->Para2 == 8) 
+			{
+				CIRCLE7_INIT();
+				DPM7K_CIRCLE6(pPacket->Para1, pPacket->Para3, 4, 4, 4, 4);
 			}
 			
 			SendAckPack(1);
@@ -742,7 +796,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			SendBCRLONGPACKE(Read_EEP_RESULT, 173, OKNGResult);
 		}
 		else if (!strcmp( pPacket->FunName , "f_VARIABLE_PAT" ))
-		{	
+		{	   		
 			GlobalSetting1.DPM7K_Init_Flag = 1;// slot into pattern initial
 			
 			GlobalSetting1.gmVARGRed	=	pPacket->Para2;
@@ -751,16 +805,9 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 
 			printf("f_VARIABLE_PAT : R(%d), G(%d), B(%d)\r\n",GlobalSetting1.gmVARGRed, GlobalSetting1.gmVARGGreen, GlobalSetting1.gmVARGBlue);
 
-			if(PocbSetting.gm_MODEL_NAME == 970)
-			{
-				DP_Write(0xE5, 2, 0xEC, 0x04);	//spi.write 0xE5   width	 HACT // 1260
-				DP_Write(0xE6, 2, 0xB0, 0x0A);	//spi.write 0xE6   height	 VACT // 2736
-			}
-			else
-			{
-				DP_Write(0xE5, 2, 0x28, 0x05);	//spi.write 0xE5   width	 HACT // 1320
-				DP_Write(0xE6, 2, 0x34, 0x0B);	//spi.write 0xE6   height	 VACT // 2868
-			}	
+			//DP_Write(0xE5, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xE5   width	 HACT 
+			//DP_Write(0xE6, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xE6   height	 VACT 
+
 			DP_Write(0xE2, 2, (GlobalSetting1.gmVARGBlue>>2), (((GlobalSetting1.gmVARGGreen<<6) & 0xFF00) >> 8)); //spi.write 0xE2	 ((box_g<<6) & 0xFF00 | (box_b>>2) )                   
 			DP_Write(0xE3, 2, (GlobalSetting1.gmVARGRed>>2), 0x00);                                            		//spi.write 0xE3	 (box_r>>2));            
 			DP_Write(0xD0, 2, 0x30, 0x33);                                              							//spi.write 0xD0	 ((box_r&0x3)<<12) | ((box_g&0x3)<<8) | ((box_b&0x3)<<4) );
@@ -1231,16 +1278,8 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		    //printf("image.box2 : box_x1(%d), box_Y1(%d), box_color(%d,%d,%d)\r\n",pPacket->DUAL_BOX_X[0],pPacket->DUAL_BOX_Y[0],pPacket->DUAL_BOX_COLOR_R,pPacket->DUAL_BOX_COLOR_G,pPacket->DUAL_BOX_COLOR_B); 
 			//printf("image.box2 : box_x2(%d), box_Y2(%d), back_color(%d,%d,%d)\r\n",pPacket->DUAL_BOX_X[1],pPacket->DUAL_BOX_Y[1],pPacket->DUAL_BACK_COLOR_R,pPacket->DUAL_BACK_COLOR_G,pPacket->DUAL_BACK_COLOR_B); 
 
-			if(PocbSetting.gm_MODEL_NAME == 970)
-			{
-				DP_Write(0xE5, 2, 0xEC, 0x04);	//spi.write 0xE5   width	 HACT // 1260
-				DP_Write(0xE6, 2, 0xB0, 0x0A);	//spi.write 0xE6   height	 VACT // 2736
-			}
-			else
-			{
-				DP_Write(0xE5, 2, 0x28, 0x05);	//spi.write 0xE5   width	 HACT // 1320
-				DP_Write(0xE6, 2, 0x34, 0x0B);	//spi.write 0xE6   height	 VACT // 2868
-			}
+			//DP_Write(0xE5, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xE5   width	 HACT 
+			//DP_Write(0xE6, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xE6   height	 VACT 
 
 			DP_Write(0xE2, 2, (pPacket->DUAL_BOX_COLOR_B>>2), (((pPacket->DUAL_BOX_COLOR_G<<6) & 0xFF00) >> 8));   		//spi.write 0xE2	 ((box_g<<6) & 0xFF00 | (box_b>>2) )                   
 			DP_Write(0xE3, 2, (pPacket->DUAL_BOX_COLOR_R>>2), 0x00);                                            		//spi.write 0xE3	 (box_r>>2));            
@@ -1271,16 +1310,8 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			//printf("image.box.dual : box1_x2(%d), box1_Y2(%d), back_color(%d,%d,%d)\r\n",pPacket->DUAL_BOX_X[1],pPacket->DUAL_BOX_Y[1],pPacket->DUAL_BACK_COLOR_R,pPacket->DUAL_BACK_COLOR_G,pPacket->DUAL_BACK_COLOR_B); 
 			//printf("image.box.dual : box2_x1(%d), box2_Y1(%d), box2_x1(%d), box2_Y1(%d)\r\n",pPacket->DUAL_BOX_X[2],pPacket->DUAL_BOX_Y[2],pPacket->DUAL_BOX_X[3],pPacket->DUAL_BOX_Y[3]); 
 
-			if(PocbSetting.gm_MODEL_NAME == 970)
-			{
-				DP_Write(0xE5, 2, 0xEC, 0x04);	//spi.write 0xE5   width	 HACT // 1260
-				DP_Write(0xE6, 2, 0xB0, 0x0A);	//spi.write 0xE6   height	 VACT // 2736
-			}
-			else
-			{
-				DP_Write(0xE5, 2, 0x28, 0x05);	//spi.write 0xE5   width	 HACT // 1320
-				DP_Write(0xE6, 2, 0x34, 0x0B);	//spi.write 0xE6   height	 VACT // 2868
-			}
+			//DP_Write(0xE5, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xE5   width	 HACT 
+			//DP_Write(0xE6, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xE6   height	 VACT 
 
 			DP_Write(0xE2, 2, (pPacket->DUAL_BOX_COLOR_B>>2), (((pPacket->DUAL_BOX_COLOR_G<<6) & 0xFF00) >> 8));   		//spi.write 0xE2	 ((box_g<<6) & 0xFF00 | (box_b>>2) )                   
 			DP_Write(0xE3, 2, (pPacket->DUAL_BOX_COLOR_R>>2), 0x00);                                            		//spi.write 0xE3	 (box_r>>2));            
@@ -1333,16 +1364,8 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 
 			//				r0	   r1	  r2	 r3 		  r4	 r5 	x0 y0 rx0 ry0 x1  y1 rx1 rx2  x2  y2  x3  y3   y4	w
 			//image.circle3 0 0 0  0 0 0  0 0 0  746 746 746  0 0 0  0 0 0	0  0  0   0   207 96 34  34   206 0   274 2868 2868 1 # D994 UDIR 3pi X
-			if(PocbSetting.gm_MODEL_NAME == 970)
-			{
-				DP_Write(0xED, 2, 0xEC, 0x04);	//spi.write 0xE5   width	 HACT // 1260
-				DP_Write(0xEE, 2, 0xB0, 0x0A);	//spi.write 0xE6   height	 VACT // 2736
-			}
-			else
-			{
-				DP_Write(0xED, 2, 0x28, 0x05);	//spi.write 0xE5   width	 HACT // 1320
-				DP_Write(0xEE, 2, 0x34, 0x0B);	//spi.write 0xE6   height	 VACT // 2868
-			}
+			//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+			//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
 		
 			DP_Write(0xE2, 2, (pPacket->CIRCLE_COLOR[2]>>2), (((pPacket->CIRCLE_COLOR[1]<<6) & 0xFF00) >> 8));   			//spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
 			DP_Write(0xE3, 2, (pPacket->CIRCLE_COLOR[0]>>2), 0x00);                                            				//spi.write 0xE3   (r0>>2));            
@@ -1385,8 +1408,16 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			
 			DP_Write(0xF8, 2, (pPacket->CIRCLE_Y4 & 0xFF), ((pPacket->CIRCLE_Y4 & 0xFF00) >> 8));				 //spi.write 0xF8	y4	  # Y4
 			DP_Write(0xF9, 2, (pPacket->CIRCLE_W & 0xFF), ((pPacket->CIRCLE_W & 0xFF00) >> 8)); 				  //spi.write 0xF9	 w	   # W
+
+			if(PocbSetting.gm_MODEL_NAME == 970)
+			{
+				DP_Write(0xE7, 2, 0x00, 0x00); // h	 
+			}
+			else
+			{
+				DP_Write(0xE7, 2, 0x01, 0x00); // v
+			}
 			
-			DP_Write(0xE7, 2, 0x01, 0x00);	  
 			DP_Write(0xE0, 2, 0x01, 0x00);	   
 			DP_Write(0xE1, 2, 0x34, 0x00);	 
 		
@@ -1412,18 +1443,10 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			{
 				printf("%d, ",pPacket->CIRCLE_COLOR[k]); 
 			}
-			printf("\r\n");*/
-			
-			if(PocbSetting.gm_MODEL_NAME == 970)
-			{
-				DP_Write(0xED, 2, 0xEC, 0x04);	//spi.write 0xE5   width	 HACT // 1260
-				DP_Write(0xEE, 2, 0xB0, 0x0A);	//spi.write 0xE6   height	 VACT // 2736
-			}
-			else
-			{
-				DP_Write(0xED, 2, 0x28, 0x05);	//spi.write 0xE5   width	 HACT // 1320
-				DP_Write(0xEE, 2, 0x34, 0x0B);	//spi.write 0xE6   height	 VACT // 2868
-			}
+			printf("\r\n");*/		
+			//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+			//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
+
 
 			DP_Write(0xE2, 2, (pPacket->CIRCLE_COLOR[2]>>2), (((pPacket->CIRCLE_COLOR[1]<<6) & 0xFF00) >> 8));				//spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )					
 			DP_Write(0xE3, 2, (pPacket->CIRCLE_COLOR[0]>>2), 0x00); 														//spi.write 0xE3   (r0>>2));			
@@ -1456,10 +1479,10 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			//Spi.write 0x30 0x01
 
 			//CIRCLE_HV[2] "h" 1 ,  "v"  0 
-			if(pPacket->CIRCLE_HV[0] == 0 && pPacket->CIRCLE_HV[1] == 0)		type = 0x00;
-			else if(pPacket->CIRCLE_HV[0] == 1 && pPacket->CIRCLE_HV[1] == 0)	type = 0x01;
-			else if(pPacket->CIRCLE_HV[0] == 0 && pPacket->CIRCLE_HV[1] == 1)	type = 0x02;
-			else																type = 0x03;
+			if(pPacket->CIRCLE_HV[0] == 0 && pPacket->CIRCLE_HV[1] == 0)		type = 0x03;
+			else if(pPacket->CIRCLE_HV[0] == 1 && pPacket->CIRCLE_HV[1] == 0)	type = 0x02;
+			else if(pPacket->CIRCLE_HV[0] == 0 && pPacket->CIRCLE_HV[1] == 1)	type = 0x01;
+			else																type = 0x00;
 
 			w0 = pPacket->CIRCLE_W[0]+ (16*pPacket->CIRCLE_W[1]);
 			w1 = pPacket->CIRCLE_W[2]+ (16*pPacket->CIRCLE_W[3]);
@@ -1519,16 +1542,8 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			printf("\r\n");
 			printf("image.circle7 : (CIRCLE_Y1)%d\r\n",pPacket->CIRCLE_Y1); 
 #endif
-			if(PocbSetting.gm_MODEL_NAME == 970)
-			{
-				DP_Write(0xED, 2, 0xEC, 0x04);	//spi.write 0xE5   width	 HACT // 1260
-				DP_Write(0xEE, 2, 0xB0, 0x0A);	//spi.write 0xE6   height	 VACT // 2736
-			}
-			else
-			{
-				DP_Write(0xED, 2, 0x28, 0x05);	//spi.write 0xE5   width	 HACT // 1320
-				DP_Write(0xEE, 2, 0x34, 0x0B);	//spi.write 0xE6   height	 VACT // 2868
-			}
+			//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
+			//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
 
 			DP_Write(0xE2, 2, (pPacket->CIRCLE_COLOR[2]>>2), (((pPacket->CIRCLE_COLOR[1]<<6) & 0xFF00) >> 8));   			//spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
 			DP_Write(0xE3, 2, (pPacket->CIRCLE_COLOR[0]>>2), 0x00);                                            				//spi.write 0xE3   (r0>>2));            
@@ -1746,7 +1761,7 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,2,24,0};
+	unsigned char appVersioin[4] = {26,3,13,0};
     //unsigned char appVersioin[4] = {26,1,22,0};
     //unsigned char appVersioin[4] = {0, 4, 7, 19};
 
