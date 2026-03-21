@@ -808,13 +808,12 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			//DP_Write(0xE5, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xE5   width	 HACT 
 			//DP_Write(0xE6, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xE6   height	 VACT 
 
-			DP_Write(0xE2, 2, (GlobalSetting1.gmVARGBlue>>2), (((GlobalSetting1.gmVARGGreen<<6) & 0xFF00) >> 8)); //spi.write 0xE2	 ((box_g<<6) & 0xFF00 | (box_b>>2) )                   
-			DP_Write(0xE3, 2, (GlobalSetting1.gmVARGRed>>2), 0x00);                                            		//spi.write 0xE3	 (box_r>>2));            
-			DP_Write(0xD0, 2, 0x30, 0x33);                                              							//spi.write 0xD0	 ((box_r&0x3)<<12) | ((box_g&0x3)<<8) | ((box_b&0x3)<<4) );
+			DP_Write(0xE2, 2, (GlobalSetting1.gmVARGBlue>>2), (((GlobalSetting1.gmVARGGreen<<6) & 0xFF00) >> 8));                   
+			DP_Write(0xE3, 2, (GlobalSetting1.gmVARGRed>>2), 0x00);                                            		                                              							
+			DP_Write(0xD0, 2, ((GlobalSetting1.gmVARGBlue & 0x03)<<4), (((GlobalSetting1.gmVARGRed & 0x03)<<4) | (GlobalSetting1.gmVARGGreen & 0x03)));     
 
-			DP_Write(0xE7, 2, 0x01, 0x00);	//spi.write 0xE7	 0x0001 # 0x0001  when hh / 0x0000 when vv	
+			DP_Write(0xE1, 2, 0x01, 0x00);	 //	spi.write 0xE1 0x0001
 			DP_Write(0xE0, 2, 0x01, 0x00); 
-			DP_Write(0xE1, 2, 0x01, 0x00);	 //	spi.write 0xE1 0x0043 
 			DP_Write(0x90, 2, 0x00, 0x00);	 //spi.write 0x90 0x0000		
 			SendAckPack(1);
 		}	
@@ -1761,7 +1760,7 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,3,13,0};
+	unsigned char appVersioin[4] = {26,3,20,0};
     //unsigned char appVersioin[4] = {26,1,22,0};
     //unsigned char appVersioin[4] = {0, 4, 7, 19};
 
