@@ -1403,7 +1403,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			DP_Write(0xF0, 2, (pPacket->CIRCLE_XY[8] & 0xFF), ((pPacket->CIRCLE_XY[8] & 0xFF00) >> 8)); 			 //spi.write 0xF0	x2		 # X2(OK) // 206
 			DP_Write(0xF1, 2, (pPacket->CIRCLE_XY[10] & 0xFF), ((pPacket->CIRCLE_XY[10] & 0xFF00) >> 8)); 			 //spi.write 0xF1	y2(NG)	 # X3(OK) // 274
 			DP_Write(0xF2, 2, (pPacket->CIRCLE_XY[9] & 0xFF), ((pPacket->CIRCLE_XY[9] & 0xFF00) >> 8)); 		     //spi.write 0xF2	 x3(NG)   # Y2(OK) // 0
-			DP_Write(0xF3, 2, (pPacket->CIRCLE_XY[12] & 0xFF), ((pPacket->CIRCLE_XY[12] & 0xFF00) >> 8));			 //spi.write 0xF3	y3		 # Y3(OK) // 2868
+			DP_Write(0xF3, 2, (pPacket->CIRCLE_XY[11] & 0xFF), ((pPacket->CIRCLE_XY[11] & 0xFF00) >> 8));			 //spi.write 0xF3	y3		 # Y3(OK) // 2868
 			
 			DP_Write(0xF8, 2, (pPacket->CIRCLE_Y4 & 0xFF), ((pPacket->CIRCLE_Y4 & 0xFF00) >> 8));				 //spi.write 0xF8	y4	  # Y4
 			DP_Write(0xF9, 2, (pPacket->CIRCLE_W & 0xFF), ((pPacket->CIRCLE_W & 0xFF00) >> 8)); 				  //spi.write 0xF9	 w	   # W
@@ -1760,7 +1760,7 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,3,20,0};
+	unsigned char appVersioin[4] = {26,3,21,0};
     //unsigned char appVersioin[4] = {26,1,22,0};
     //unsigned char appVersioin[4] = {0, 4, 7, 19};
 
