@@ -6,7 +6,7 @@
 #define FlashWriteTimeOut           150 //200
 
 #define    HW_STS       0//0//1
-#define    DP_Time      20//2//10
+#define    DP_Time      300//2//10
 
 extern unsigned char read_table[500];
 extern unsigned char DP_Status[4];

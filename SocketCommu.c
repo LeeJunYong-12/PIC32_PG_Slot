@@ -1256,7 +1256,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 	else if(pHeader->PacketType == E_OC_VI_PACKET) //f_OC_VI_CHK->(ALL, 1, Mode, Type); 
 	{ 	
 		lpSYNC_VI_PACKE pPacket = (lpSYNC_VI_PACKE) pBuff;
-		printf("f_OC_VI_CHK = %d, %d \r\n",  pPacket->Mode, pPacket->Type);
+		//printf("f_OC_VI_CHK = %d, %d \r\n",  pPacket->Mode, pPacket->Type);
 		PocbSetting.gm_Sen_Mode = pPacket->Mode;
 		PocbSetting.gm_Sen_Type = pPacket->Type;
 		
@@ -1348,7 +1348,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		if(strcmp(pPacket->FunName, "image.circle3") == 0)
 	    {   
 	        printf("image.circle3_rgb0~5 : ");
-			/*for(k=0; k<18; k++)
+			for(k=0; k<18; k++)
 			{
 				printf("%d, ",pPacket->CIRCLE_COLOR[k]); 
 			}
@@ -1359,7 +1359,9 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			{
 				printf("%d, ",pPacket->CIRCLE_XY[k]); 
 			}
-			printf("\r\n");*/
+			printf("\r\n");
+			
+	        printf("image.circle3_Y4 : %d, W : %d\r\n",pPacket->CIRCLE_Y4, pPacket->CIRCLE_W); 
 
 			//				r0	   r1	  r2	 r3 		  r4	 r5 	x0 y0 rx0 ry0 x1  y1 rx1 rx2  x2  y2  x3  y3   y4	w
 			//image.circle3 0 0 0  0 0 0  0 0 0  746 746 746  0 0 0  0 0 0	0  0  0   0   207 96 34  34   206 0   274 2868 2868 1 # D994 UDIR 3pi X
@@ -1760,7 +1762,7 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,3,21,0};
+	unsigned char appVersioin[4] = {26,3,25,0};
     //unsigned char appVersioin[4] = {26,1,22,0};
     //unsigned char appVersioin[4] = {0, 4, 7, 19};
 

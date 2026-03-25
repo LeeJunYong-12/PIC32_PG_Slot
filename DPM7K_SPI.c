@@ -329,6 +329,21 @@ void DP_Write(unsigned int reg, ...)
 			Write_Data_SPI(list[i]);
 		}
 		DPM7K_SPI_CS_HIGH;	 ////CS_Disable
+
+		while (ncnt < 3000)
+	    {
+	        if (GlobalSetting1.Hz_Flag == 0)
+	            delay_u(DP_Time);
+	        else
+	            delay_m(1);
+
+	        Status = DpReadForPNCStatus();
+	        if (!Status)
+	            return;     // Ack OK
+
+	        ncnt++;
+	    }
+		printf("SPI_Write Ack NG \r\n");
 	}
 }
 
@@ -369,7 +384,7 @@ void DP_Read_Pointer(unsigned char reg,         unsigned short cnt, unsigned cha
     DPM7K_SPI_CS_HIGH;
 
     /* Ack Check */
-    while (ncnt < 2000)
+    while (ncnt < 3000)
     {
         if (GlobalSetting1.Hz_Flag == 0)
             delay_u(DP_Time);
@@ -420,7 +435,7 @@ unsigned char DP_Write_Pointer(unsigned char reg,         unsigned short cnt, un
     DPM7K_SPI_CS_HIGH;
 
     /* Ack Check */
-    while (ncnt < 2000)
+    while (ncnt < 3000)
     {
         if (GlobalSetting1.Hz_Flag == 0)
             delay_u(DP_Time);
