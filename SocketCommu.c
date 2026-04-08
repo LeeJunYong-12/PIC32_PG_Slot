@@ -25,8 +25,8 @@
 #include "Delay_control.h"
 #include "DPM7K_SPI.h"
 #include "I2C.h"
-#include "D994_Init.h"
-#include "D970_Init.h"
+//#include "D994_Init.h"
+//#include "D970_Init.h"
 
 
 
@@ -371,36 +371,40 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		}
 		else if(!strcmp( pPacket->FunName , "f_IVSSEL_RANGE" ))  ///Para1 -> 1 ; mA, 2 : uA
 		{
-            /**********************************/
-			//P00 : VGL_EN      (0: ON ,1: OFF)
-			//P01 : ELVSS1      (0: OFF,1: ON)
-			//P02 : AVDDH_EN	(0: OFF,1: ON)
-			//P03 : ELVSS2      (0: mA, 1: uA)
-			/**********************************/
+            /****************************************************************/
+			//P03 : ELVSS2    (0: mA, 1: uA) //P02 : AVDDH_EN  (0: OFF,1: ON)
+			//P01 : ELVSS1    (0: OFF,1: ON) //P00 : VGL_EN    (0: ON ,1: OFF)
+			/****************************************************************/	
+			//P07 : ELVSS2    (0: mA, 1: uA) //P06 : ELVSS1	   (0: OFF,1: ON) 
+			//P05 : NC    	                 //P04 : VGL_MUX1  10 : 3(VGLL)
+			//P03 : VGL_MUX0  01 : 2(VGLO)   //P02 : AVDDH_EN  (0: OFF,1: ON) 
+			//P01 : VGLL_EN   (0: OFF,1: ON) //P00 : VGLO_EN   (0: OFF,1: ON)		
+			/****************************************************************/
 			unsigned char Data[4];
 			Data[0]=0x00;
 			UTIL_SeqWrite(0x46,Config_PORT0, Data, 1);
 
 			printf("f_IVSSEL_RANGE = %d \r\n",  pPacket->Para1);
 			I_VSSEL_RANGE = pPacket->Para1;
+
 			if(I_VSSEL_RANGE == _OFF)
 			{
 				//ET_ELVSS_Range_uA_LOW;  // RD1
-				Data[0]=0x01; // 0b 0000 0001
-			    UTIL_SeqWrite(0x46,Output_PORT0, Data, 1);
+				Data[0]=0x01; // 0b 0000 0001	    
 			}
 			else if(I_VSSEL_RANGE == _mA_Rg)
 			{
 				//ET_ELVSS_Range_uA_LOW;  // RD1
-				Data[0]=0x04; // 0b 0000 0100
-			    UTIL_SeqWrite(0x46,Output_PORT0, Data, 1);
+				if(PocbSetting.gm_MODEL_NAME == 970)	Data[0]=0x04; // 0b 0000 0100
+				else									Data[0]=0x57; // 0b 0101 0111 // VGLO_EN // VSSEL_mA
 			}
 			else
 			{
 				//ET_ELVSS_Range_uA_HIGH;
-				Data[0]=0x0E; // 0b 0000 1110
-			    UTIL_SeqWrite(0x46,Output_PORT0, Data, 1);
+				if(PocbSetting.gm_MODEL_NAME == 970)	Data[0]=0x0E; // 0b 0000 1110
+				else 									Data[0]=0xD7; // 0b 1101 0111 // VGLO_EN // VSSEL_uA
 			}
+			UTIL_SeqWrite(0x46,Output_PORT0, Data, 1);
 			SendAckPack(1);
 		}
 		else if(!strcmp( pPacket->FunName , "f_POWER_SENS_MODEL" ))
@@ -704,15 +708,15 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			if(pPacket->Para1 == 994)
 			{
 				printf("D994_LCM_INIT\r\n");
-				D994_DPM7K_Module_INIT_Mathon();
-				D994_LinkTraining_DisplayOn();
+				//D994_DPM7K_Module_INIT_Mathon();
+				//D994_LinkTraining_DisplayOn();
 				printf("D994_LCM_INIT END\r\n");
 			}
 			else if(pPacket->Para1 == 970)
 			{
 				printf("D970_LCM_INIT\r\n");
-				D970_DPM7K_Module_INIT_Mathon();
-				D970_LinkTraining_DisplayOn();
+				//D970_DPM7K_Module_INIT_Mathon();
+				//D970_LinkTraining_DisplayOn();
 				printf("D970_LCM_INIT END\r\n");
 			}
 			else {;;}
@@ -826,7 +830,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 
 		if(!strcmp(pPacket->FunName, "f_DP_READ"))
 		{
-			printf("pPacket->Addr : 0x%02X, pPacket->Data : 0x%02X, RE_Length : %d, mode : %d \r\n",	pPacket->Addr, pPacket->Data[0], pPacket->Data[1], pPacket->Data[2]);
+			//printf("pPacket->Addr : 0x%02X, pPacket->Data : 0x%02X, RE_Length : %d, mode : %d \r\n",	pPacket->Addr, pPacket->Data[0], pPacket->Data[1], pPacket->Data[2]);
 			DP_RE_Seq_Register(pPacket->Addr, pPacket->Data);
 			SendDPRDPack(read_table, pPacket->Data[1]);
 		}
@@ -841,7 +845,11 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		{
 			DP_WR_Seq_Register(pPacket->Addr, pPacket->Data, pPacket->ParaLength);
 		
-			if (pPacket->Addr == 0x30)
+			if(pPacket->Addr == 0x31)
+			{
+				SendDPAckPack(1);
+			}
+			else
 			{
 				if (DP_WaitAck(3000))
 					SendDPAckPack(1);
@@ -850,10 +858,6 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 					SendDPAckPack(0);
 					printf("DPW_SPI_STATUS SW NG \r\n");
 				}
-			}
-			else
-			{
-				SendDPAckPack(1);
 			}
 		}
 		else if (!strcmp(pPacket->FunName, "f_EOM_WR"))
@@ -1347,6 +1351,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 
 		if(strcmp(pPacket->FunName, "image.circle3") == 0)
 	    {   
+		#if 0
 	        printf("image.circle3_rgb0~5 : ");
 			for(k=0; k<18; k++)
 			{
@@ -1362,7 +1367,8 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			printf("\r\n");
 			
 	        printf("image.circle3_Y4 : %d, W : %d\r\n",pPacket->CIRCLE_Y4, pPacket->CIRCLE_W); 
-
+		#endif
+		
 			//				r0	   r1	  r2	 r3 		  r4	 r5 	x0 y0 rx0 ry0 x1  y1 rx1 rx2  x2  y2  x3  y3   y4	w
 			//image.circle3 0 0 0  0 0 0  0 0 0  746 746 746  0 0 0  0 0 0	0  0  0   0   207 96 34  34   206 0   274 2868 2868 1 # D994 UDIR 3pi X
 			//DP_Write(0xED, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xED   width	 HACT 
@@ -1762,7 +1768,7 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,3,25,0};
+	unsigned char appVersioin[4] = {26,4,3,0};
     //unsigned char appVersioin[4] = {26,1,22,0};
     //unsigned char appVersioin[4] = {0, 4, 7, 19};
 
