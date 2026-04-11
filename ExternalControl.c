@@ -1764,7 +1764,7 @@ void ADS8686_Measure_D99X(unsigned char cnt)
 
 #if Debug_En
 	memset(ETInfo.ZeroCalADC_mA, 0, sizeof(ETInfo.ZeroCalADC_mA));
-	ETInfo.ZeroCalADC_Vssel_mA = 0;
+	ETInfo.ZeroCalADC_Vssel_mA = 0;			
 	ETInfo.ZeroCalADC_Vssel_uA = 0;
 #endif
 
@@ -2092,13 +2092,13 @@ void ADS8686_RE_AUTO_VI(unsigned char cnt, unsigned char mCH)
 		{
 			if(ETInfo.ZeroCalADC_Vssel_mA < 0x7FFF)
 			{
-				if(Test_buffer < 0x7FFF)	Single_I_Val = (((float)(Test_buffer) - ETInfo.ZeroCalADC_Vssel_mA) / 0x7FFF * 5) * 82.1925;
-				else						Single_I_Val = (((float)(0xFFFF - Test_buffer)  - ETInfo.ZeroCalADC_Vssel_mA) / 0x7FFF * 5) * 82.1925;
+				if(Test_buffer < 0x7FFF)	Single_I_Val = (((float)(Test_buffer) - ETInfo.ZeroCalADC_Vssel_mA) / 0x7FFF * 5) * 82.1925 * 1.6; // 260403;
+				else						Single_I_Val = (((float)(0xFFFF - Test_buffer)  - ETInfo.ZeroCalADC_Vssel_mA) / 0x7FFF * 5) * 82.1925 * 1.6;
 			}
 			else
 			{
-				if(Test_buffer < 0x7FFF)	Single_I_Val = (((float)(Test_buffer) + (0xFFFF - ETInfo.ZeroCalADC_Vssel_mA)) / 0x7FFF * 5) * 82.1925;
-				else						Single_I_Val = (((float)(0xFFFF - Test_buffer) + (0xFFFF - ETInfo.ZeroCalADC_Vssel_mA)) / 0x7FFF * 5) * 82.1925;
+				if(Test_buffer < 0x7FFF)	Single_I_Val = (((float)(Test_buffer) + (0xFFFF - ETInfo.ZeroCalADC_Vssel_mA)) / 0x7FFF * 5) * 82.1925 * 1.6;
+				else						Single_I_Val = (((float)(0xFFFF - Test_buffer) + (0xFFFF - ETInfo.ZeroCalADC_Vssel_mA)) / 0x7FFF * 5) * 82.1925 * 1.6;
 			}
 			if(Single_I_Val < 0) 			Single_I_Val = 0;
 		}
@@ -2257,13 +2257,13 @@ void ADS8686_HW_LIMIT_VI(unsigned char cnt, unsigned char mCH)
 		{
 			if(ETInfo.ZeroCalADC_Vssel_mA < 0x7FFF)
 			{
-				if(Test_buffer < 0x7FFF)	VI_Value[9]  = (((float)(Test_buffer) - ETInfo.ZeroCalADC_Vssel_mA) / 0x7FFF * 5) * 82.1925;
-				else						VI_Value[9]  = (((float)(0xFFFF - Test_buffer)  - ETInfo.ZeroCalADC_Vssel_mA) / 0x7FFF * 5) * 82.1925;
+				if(Test_buffer < 0x7FFF)	VI_Value[9]  = (((float)(Test_buffer) - ETInfo.ZeroCalADC_Vssel_mA) / 0x7FFF * 5) * 82.1925 * 1.6;
+				else						VI_Value[9]  = (((float)(0xFFFF - Test_buffer)  - ETInfo.ZeroCalADC_Vssel_mA) / 0x7FFF * 5) * 82.1925 * 1.6;
 			}
 			else
 			{
-				if(Test_buffer < 0x7FFF)	VI_Value[9]  = (((float)(Test_buffer) + (0xFFFF - ETInfo.ZeroCalADC_Vssel_mA)) / 0x7FFF * 5) * 82.1925;
-				else						VI_Value[9]  = (((float)(0xFFFF - Test_buffer) + (0xFFFF - ETInfo.ZeroCalADC_Vssel_mA)) / 0x7FFF * 5) * 82.1925;
+				if(Test_buffer < 0x7FFF)	VI_Value[9]  = (((float)(Test_buffer) + (0xFFFF - ETInfo.ZeroCalADC_Vssel_mA)) / 0x7FFF * 5) * 82.1925 * 1.6;
+				else						VI_Value[9]  = (((float)(0xFFFF - Test_buffer) + (0xFFFF - ETInfo.ZeroCalADC_Vssel_mA)) / 0x7FFF * 5) * 82.1925 * 1.6;
 			}
 			if(VI_Value[9]  < 0) 			VI_Value[9]  = 0;
 		}
