@@ -34,7 +34,7 @@
 #define MEAS_CNT			8 // 20
 #define Meas_Average_NUM    4 // 10
 
-float VI_Value[8];
+float VI_Value[18];
 float Single_V_Val;
 float Single_I_Val;
 

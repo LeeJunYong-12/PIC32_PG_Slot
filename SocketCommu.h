@@ -74,6 +74,7 @@ enum PACKET_TYPE{
 	E_CIRCLE_PTN_PACKET = 104,
 	E_CIRCLE6_PTN_PACKET = 105,
 	E_CIRCLE7_PTN_PACKET = 106,
+	E_IMAGE_FFR_PACKET = 107,
     E_OC_VI_PACKET = 199,
 	E_OC_TEMP_PACKET = 200,
 };
@@ -546,6 +547,21 @@ typedef struct _OC_CIRCLE7_PACKET_
 	int     CIRCLE_Y1;        // y1              // int y1
 	
 } OC_CIRCLE7_PACKET, *lpOC_CIRCLE7_PACKET;
+
+
+typedef struct _OC_IMAGE_FFR_PACKET_
+{
+	unsigned char	type;		
+	unsigned char	flag;
+	char			FunName[20];	
+
+	int 	BG_COLOR[3]; 		// r0g0b0 // Background R,G,B Value
+	int 	BOX_COLOR[3]; 		// r1g1b1 // Box R,G,B Value
+	int     BOX_SIZE[2];     	// Box width, height
+	int     MOVING_DISTANCE;	// moving distance
+	int     FRAME_INTERVAL;		// frame interval
+	
+} _OC_IMAGE_FFR_PACKET_, *lp_OC_IMAGE_FFR_PACKET_;
 
 
 typedef struct {

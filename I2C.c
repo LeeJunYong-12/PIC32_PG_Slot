@@ -1235,6 +1235,26 @@ void BUBO_WRITE(unsigned char Volt)
 	UTIL_SeqWrite(MAX77348B, 0x51, &en_data, 1);
 }
 
+void BUBO_WRITE_CUSTOM(unsigned char Volt)
+{
+	unsigned char en_data;
+
+	en_data = 0x00;  // LOCKMSK
+	UTIL_SeqWrite(MAX77348B, 0x50, &en_data, 1);
+	en_data = 0x55;  // LOCKUNLOCK
+	UTIL_SeqWrite(MAX77348B, 0x51, &en_data, 1);
+
+	en_data = 0x80;    // EN SET
+    UTIL_SeqWrite(MAX77348B, 0x01, &en_data, 1);
+    delay_m(3);
+
+    UTIL_SeqWrite(MAX77348B, 0x02, &Volt, 1); // CFG1
+
+	en_data = 0x01;  // LOCKMSK
+	UTIL_SeqWrite(MAX77348B, 0x50, &en_data, 1);
+	en_data = 0xAA;  // LOCKUNLOCK
+	UTIL_SeqWrite(MAX77348B, 0x51, &en_data, 1);
+}
 
 void TCA9555_INIT(void)
 {
@@ -1280,6 +1300,26 @@ void TCA9555_CONTROL(unsigned char port)
 	}
 }
 
+void TCA9555_CONTROL_CUSTOM(unsigned char port)
+{
+	unsigned char slaveAddr;
+	
+	slaveAddr = TCA9555;
+
+	//0x10 : GPIO_VDDEL_RES_1_3V3
+	//0x20 : GPIO_VDDEL_RES_2_3V3
+	//0x40 : GPIO_VDDEL_RES_3_3V3
+	//0x80 : GPIO_VDDEL_RES_4_3V3
+
+	if(port == 0x10	|| port == 0x20 || port == 0x40 || port == 0x80)
+	{
+		UTIL_SeqWrite(slaveAddr, TCA_Port1_OUT, port, 1);
+	}
+	else
+	{
+		UTIL_SeqWrite(slaveAddr, TCA_Port1_OUT, 0x00, 1);
+	}
+}
 
 /* *****************************************************************************
  End of File

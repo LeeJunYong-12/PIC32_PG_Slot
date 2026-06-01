@@ -349,7 +349,7 @@ void TOTAL_Initialized(void)
 
     RS_DataClear(); ///UART2 Clear
 
-		//gOthers.runningLedStatus = RUN_LED_AVC_ON;
+	//gOthers.runningLedStatus = RUN_LED_AVC_ON;
 
     GlobalSetting2.Cal_Status = 0;
     versend_Flag = 0;

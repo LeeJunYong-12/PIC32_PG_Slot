@@ -340,7 +340,6 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		}
 		else if(!strcmp( pPacket->FunName , "f_PMIC_VDDEL" ))
 		{
-			unsigned char rebuffer[1];
 			printf("f_PMIC_VDDEL : %d \r\n", pPacket->Para2);	
 
 			if(pPacket->Para1 == 1) //ON
@@ -349,6 +348,28 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 				TCA9555_CONTROL(pPacket->Para2);
 				delay_m(1);
 				
+				BUBO_WRITE(pPacket->Para2);
+			}
+			SendAckPack(1);
+		}
+		else if(!strcmp( pPacket->FunName , "f_PMIC_VDDEL_GPIO" ))
+		{
+			printf("f_PMIC_VDDEL_GPIO : %d \r\n", pPacket->Para2);	
+
+			if(pPacket->Para1 == 1) //ON
+			{
+			    TCA9555_INIT();
+				TCA9555_CONTROL(pPacket->Para2);
+				delay_m(1);
+			}
+			SendAckPack(1);
+		}
+		else if(!strcmp( pPacket->FunName , "f_PMIC_VDDEL_BUBO" ))
+		{
+			printf("f_PMIC_VDDEL_BUBO : %d \r\n", pPacket->Para2);	
+
+			if(pPacket->Para1 == 1) //ON
+			{
 				BUBO_WRITE(pPacket->Para2);
 			}
 			SendAckPack(1);
@@ -1590,6 +1611,48 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 	   	}
 		SendAckPack(1);
 	}
+	else if(pHeader->PacketType == E_IMAGE_FFR_PACKET)
+	{ 
+		GlobalSetting1.DPM7K_Init_Flag = 1;
+		lp_OC_IMAGE_FFR_PACKET_ pPacket = (lp_OC_IMAGE_FFR_PACKET_)pBuff;
+
+		printf("pPacket->FunName = %s \r\n", pPacket->FunName);
+
+		if(strcmp(pPacket->FunName, "image.ffr") == 0)
+	    {  
+			DP_Write(0xD8, 2, ((pPacket->BOX_COLOR[2] << 2) & 0xFF), (((pPacket->BOX_COLOR[2] << 2) & 0xFF00) >> 8));		//spi.write 0xD8 b0 << 2				
+			DP_Write(0xD9, 2, ((pPacket->BOX_COLOR[1] << 2) & 0xFF), (((pPacket->BOX_COLOR[1] << 2) & 0xFF00) >> 8));		//spi.write 0xD9 g0 << 2			
+			DP_Write(0xDA, 2, ((pPacket->BOX_COLOR[0] << 2) & 0xFF), (((pPacket->BOX_COLOR[0] << 2) & 0xFF00) >> 8));		//spi.write 0xDA r0 << 2
+			
+			DP_Write(0xE2, 2, (pPacket->BG_COLOR[2] >> 2), (((pPacket->BG_COLOR[1] << 6) & 0xFF00) >> 8));		//spi.write 0xE2 ((g1<<6) & 0xFF00 | (b1>>2))
+			DP_Write(0xE3, 2, (pPacket->BG_COLOR[0] >> 2), 0x00);		//spi.write 0xE3 (r1>>2);	
+			DP_Write(0xD3, 2, ((pPacket->BG_COLOR[2] & 0x03)<<4), (((pPacket->BG_COLOR[0] & 0x03)<<4) | (pPacket->BG_COLOR[1] & 0x03)));		//spi.write 0xD0 ((r1&0x3)<<12) | ((g1&0x3)<<8) | ((b1&0x3)<<4)
+			
+			DP_Write(0xF2, 2, 0x00, 0x00);		//spi.write 0xF2 0
+			DP_Write(0xF3, 2, 0x00, 0x00);		//spi.write 0xF3 0
+			
+			DP_Write(0xF4, 2, (ModeInfo.gm_HSize_lbyte), (ModeInfo.gm_HSize_hbyte));	//spi.write 0xF4 width #Horizontal resolution
+			DP_Write(0xF5, 2, (ModeInfo.gm_VSize_lbyte), (ModeInfo.gm_VSize_hbyte));	//spi.write 0xF5 height #Vertical resolution
+			
+			DP_Write(0xF6, 2, 0x00, 0x00);		//spi.write 0xF6 0
+			
+			DP_Write(0xD7, 2, (pPacket->BOX_SIZE[0] & 0xFF), ((pPacket->BOX_SIZE[0] & 0xFF00) >> 8));		//spi.write 0xD7 bw #box width
+			DP_Write(0xF7, 2, (pPacket->BOX_SIZE[1] & 0xFF), ((pPacket->BOX_SIZE[1] & 0xFF00) >> 8));		//spi.write 0xF7 bh #box height
+			
+			DP_Write(0xF8, 2, ((pPacket->BOX_SIZE[0] * 3) & 0xFF), (((pPacket->BOX_SIZE[0] * 3) & 0xFF00) >> 8));		//spi.write 0xF8 3xbw #box width x 3
+			DP_Write(0xF9, 2, ((pPacket->BOX_SIZE[1] * 2) & 0xFF), (((pPacket->BOX_SIZE[1] * 2) & 0xFF00) >> 8));		//spi.write 0xF9 2xbh #box height x 2
+			
+			DP_Write(0xFA, 2, 0x02, 0x00);		//spi.write 0xFA 2
+			DP_Write(0xFB, 2, (pPacket->MOVING_DISTANCE & 0xFF), ((pPacket->MOVING_DISTANCE & 0xFF00) >> 8));		//spi.write 0xFB step #moving distance
+			DP_Write(0xEF, 2, (pPacket->FRAME_INTERVAL & 0xFF), ((pPacket->FRAME_INTERVAL & 0xFF00) >> 8));		//spi.write 0xEF frame #frame interval
+			
+			DP_Write(0xE0, 2, 0x01, 0x00);		//spi.write 0xE0 0x0001 
+			DP_Write(0xE1, 2, 0x58, 0x00);		//spi.write 0xE1 0x0058
+			
+			DP_Write(0x90, 2, 0x00, 0x00);		//spi.write 0x90 0x0000
+	   	}
+		SendAckPack(1);
+	}
 	else if(pHeader->PacketType == E_VER_PACKET)
 	{
 		VersionSend();	
@@ -1768,7 +1831,8 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,4,8,0};
+	unsigned char appVersioin[4] = {26,6,1,0};
+	//unsigned char appVersioin[4] = {26,4,8,0};
 	//unsigned char appVersioin[4] = {26,4,3,0};
     //unsigned char appVersioin[4] = {26,1,22,0};
     //unsigned char appVersioin[4] = {0, 4, 7, 19};

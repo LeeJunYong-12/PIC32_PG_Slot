@@ -3291,7 +3291,7 @@ void DPM7K_CIRCLE7(void)
 	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
 
 	DP_Write(0xE2, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));                        //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
-	DP_Write(0xE3, 2, (255>>2), 0x00);                                            //spi.write 0xE3   (r0>>2));            
+	DP_Write(0xE3, 2, (255>>2), 0x00);                                            //spi.write 0xE3   (r0>>2));         
 	DP_Write(0xD0, 2, 0x30, 0x33);                                              //spi.write 0xD0   ((r0&0x3)<<12) | ((g0&0x3)<<8) | ((b0&0x3)<<4) ); 
 	
 	DP_Write(0xDE, 2, ((0 << 2)  & 0xFF), (((0 << 2)& 0xFF00) >> 8)); 	//spi.write 0xDE   b1 <<2
@@ -3335,7 +3335,3 @@ void CIRCLE7_INIT(void)
 	}
 	else{;;}
 }
-
-
-
-

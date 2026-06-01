@@ -80,7 +80,7 @@ typedef unsigned long long     UINT64;
 #define _uA_Rg				0
 
 
-#define Debug_En	    1
+#define Debug_En	    0
 #define AD_Debug		0
 
 #define E2P_WR_EN       0
