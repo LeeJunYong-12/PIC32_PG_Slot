@@ -45,7 +45,7 @@ extern unsigned int Temp_meas_On;
 
 extern unsigned int Current_measure_Type;
 extern unsigned int TP_measure_On;
-extern float VI_Value[8];
+extern float VI_Value[18];
 extern float Single_V_Val;
 extern float Single_I_Val;
 

@@ -48,7 +48,7 @@ unsigned int TP_measure_On = 0;
 //unsigned int Total_Length = 0;
 unsigned char PocbDownloadStart = 0;
 
-extern float VI_Value[8];
+extern float VI_Value[18];
 extern float Single_V_Val;
 extern float Single_I_Val;
 
