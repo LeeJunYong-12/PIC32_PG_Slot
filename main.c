@@ -30,6 +30,18 @@
 #include "ExternalControl.h"
 #include "Uart_Community.h"
 #include "I2C.h"
+#include <sys/time.h>
+
+int gettimeofday(struct timeval *tp, void *tzp)
+{
+    if(tp)
+    {
+        tp->tv_sec = 0;
+        tp->tv_usec = 0;
+    }
+
+    return 0;
+}
 
 
 //const static unsigned char appVersioin[4] = {19,5,10,0};
@@ -45,7 +57,7 @@ extern unsigned int Temp_meas_On;
 
 extern unsigned int Current_measure_Type;
 extern unsigned int TP_measure_On;
-extern float VI_Value[18];
+extern float VI_Value[26];
 extern float Single_V_Val;
 extern float Single_I_Val;
 
@@ -132,6 +144,17 @@ int main ( void )
 				{
 					MLX90614_Temp_ALL(0x07, 0); // carrier temp
 					MLX90614_Temp_ALL(0x07, 1); // et temp
+				}
+				else if(PocbSetting.gm_MODEL_TYPE == 5)
+				{
+				    TCA9544A_Sel_CH(0);
+					MLX90614_Temp(0x07, 0); 
+					
+				    TCA9544A_Sel_CH(1);
+					MLX90614_Temp(0x07, 0); 
+					
+				    TCA9544A_Sel_CH(2);
+					MLX90614_Temp(0x07, 0); 
 				}
 				else
 				{

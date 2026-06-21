@@ -328,6 +328,74 @@ typedef struct {
 }VI_LIMIT_D99X , *lpVI_LIMIT_D99X;
 
 
+
+typedef struct {	
+	unsigned char	PacketType; 	//  0: HEADER_PACKET, 1 :  FUN_PACKET  2: WR_PACKE , 3 :ACK_PACKE ,4 :RD_PACKE 
+	unsigned char	Dataleng;
+	float 	VBAT_V;   //V_P1;
+	float 	VBAT_I;   //I_P1;
+	float 	PP1VX_V;  //V_P2;
+	float 	PP1VX_I;  //I_P2;
+	float 	PP1V2_V;  //V_P3;
+	float 	PP1V2_I;  //I_P3;
+	float 	PP1V24_V; //V_P4;
+	float 	PP1V24_I; //V_P5;
+	float 	VSSEL_V;  // AB_DISPLAY_VSSEL_I_MEAS_P 	// mCH = 4
+	float 	VSSEL_I;  
+	float 	VDDEL_V;  // AB_DISPLAY_VDDEL_I_MEAS_P 	// mCH = 5
+	float 	VDDEL_I;  
+	float 	AVDDH1_V; // AB_DISPLAY_AVDDH1_I_MEAS_P	// mCH = 6
+	float 	AVDDH1_I;    
+	float 	AVDDH2_V; // AB_DISPLAY_AVDDH2_I_MEAS_P	// mCH = 7
+	float 	AVDDH2_I;       
+	float 	VGL1_V;   // AB_DISPLAY_VGL1_I_MEAS_P	// mCH = 8
+	float 	VGL1_I;  
+	float 	VGL2_V;   // AB_DISPLAY_VGL2_I_MEAS_P	// mCH = 9
+	float 	VGL2_I;  
+	float 	VGL3_V;   // AB_DISPLAY_VGL3_I_MEAS_P	// mCH = 10
+	float 	VGL3_I;     
+	float 	VGH1_V;   // AB_DISPLAY_VGH1_I_MEAS_P	// mCH = 11
+	float 	VGH1_I;
+	float 	VGH2_V;   // AB_DISPLAY_VGH2_I_MEAS_P	// mCH = 12
+	float 	VGH2_I; 	
+} X4022_VIPACKET , *lpX4022_VIPACKET;
+
+
+typedef struct {	
+	unsigned char	PacketType; 	//  0: HEADER_PACKET, 1 :  FUN_PACKET  2: WR_PACKE , 3 :ACK_PACKE ,4 :RD_PACKE 
+	unsigned char	Dataleng;
+	float 	VBAT_V;   //V_P1;
+	float 	VBAT_I;   //I_P1;
+	float 	PP1VX_V;  //V_P2;
+	float 	PP1VX_I;  //I_P2;
+	float 	PP1V2_V;  //V_P3;
+	float 	PP1V2_I;  //I_P3;
+	float 	PP1V24_V; //V_P4;
+	float 	PP1V24_I; //V_P5;
+	float 	VSSEL_V;  // AB_DISPLAY_VSSEL_I_MEAS_P 	// mCH = 4
+	float 	VSSEL_I;  
+	float 	VDDEL_V;  // AB_DISPLAY_VDDEL_I_MEAS_P 	// mCH = 5
+	float 	VDDEL_I;  
+	float 	AVDDH1_V; // AB_DISPLAY_AVDDH1_I_MEAS_P	// mCH = 6
+	float 	AVDDH1_I;    
+	float 	AVDDH2_V; // AB_DISPLAY_AVDDH2_I_MEAS_P	// mCH = 7
+	float 	AVDDH2_I;       
+	float 	VGL1_V;   // AB_DISPLAY_VGL1_I_MEAS_P	// mCH = 8
+	float 	VGL1_I;  
+	float 	VGL2_V;   // AB_DISPLAY_VGL2_I_MEAS_P	// mCH = 9
+	float 	VGL2_I;  
+	float 	VGL3_V;   // AB_DISPLAY_VGL3_I_MEAS_P	// mCH = 10
+	float 	VGL3_I;     
+	float 	VGH1_V;   // AB_DISPLAY_VGH1_I_MEAS_P	// mCH = 11
+	float 	VGH1_I;
+	float 	VGH2_V;   // AB_DISPLAY_VGH2_I_MEAS_P	// mCH = 12
+	float 	VGH2_I; 	
+	
+	unsigned int Over_High;
+	unsigned int Over_Low;
+}VI_LIMIT_X4022 , *lpVI_LIMIT_X4022;
+
+
 typedef struct
 {
 	int ZeroCalADC_mA[4];

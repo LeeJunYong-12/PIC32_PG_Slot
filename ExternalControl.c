@@ -34,7 +34,7 @@
 #define MEAS_CNT			8 // 20
 #define Meas_Average_NUM    4 // 10
 
-float VI_Value[18];
+float VI_Value[26];
 float Single_V_Val;
 float Single_I_Val;
 
@@ -243,7 +243,26 @@ void VGL_Expand_Ctr(unsigned char ctl)
 	delay_u(20);
 }
 
+void X4022_Expand_Ctr(unsigned char ctl)
+{
+    /**********************************/
+	//P00 : VGLO_EN     (0: OFF,1: ON)
+	//P01 : VGLL_EN     (0: OFF,1: ON)
+	//P02 : AVDDH_EN    (0: OFF,1: ON)		
+	//P03 : VGL_MUX0    01 : 2(VGLO)
+	/**********************************/
+	unsigned char Data[4];
+	Data[0]=0x00; 
+	UTIL_SeqWrite(0x46,Config_PORT0, Data, 1);
 
+	Data[0] = ctl;
+    //                    7654 3210        
+	//Data[0]=0x00; // 0b 0000 0000 // OFF 
+    UTIL_SeqWrite(0x46,Output_PORT0, Data, 1);	
+	
+	//printf("Expand_Ctr = 0x%02X\r\n", Data[0]);
+	delay_u(20);
+}
 
 void PID_ADC_Init(void)
 {
@@ -1753,6 +1772,263 @@ unsigned short ADS8686_ADC_ET(unsigned char  dev_num, unsigned char ch)
 	{
 		rdData_B = ADS8686_ADC_Transmit(0, rebit);
 		return rdData_B;
+	}
+}
+
+void X4022_TI_SYNC_VI(unsigned char cnt, unsigned char mCH)
+{
+	unsigned short Test_buffer;
+	unsigned char loop, loop1;
+	float Val_Offset;
+	
+	// ADC Measure using ADS8686 #1
+	//printf("ADS8686 Burst Seq Mode\r\n");
+
+	for(loop1 = 0; loop1 < cnt; loop1++)
+	{
+		for(loop = 0; loop < cnt; loop++)
+		{
+		    if(mCH > 3){
+				X4022_Expand_Ctr(mCH - 4);
+				CompData_CHA_S[loop] = ADS8686_ADC_SINGLE(0, 5); 
+				CompData_CHB_S[loop] = ADS8686_ADC_SINGLE(1, 5); 
+		   	}
+			else{
+				CompData_CHA_S[loop] = ADS8686_ADC_SINGLE(0, mCH); 
+				CompData_CHB_S[loop] = ADS8686_ADC_SINGLE(1, mCH); 
+			}
+		}
+		if(mCH > 3){
+			Adc_loop_CHA_S[loop1] = AremoveMinMax3(cnt, 6); 
+			Adc_loop_CHB_S[loop1] = BremoveMinMax3(cnt, 6); 
+		}
+		else{
+			Adc_loop_CHA_S[loop1] = AremoveMinMax3(cnt, mCH+1); // PP1VX_ADV
+			Adc_loop_CHB_S[loop1] = BremoveMinMax3(cnt, mCH+1); // PP1VX_ADC
+		}
+	}
+
+	if(mCH == 0)
+	{
+		//////////////////////// VBAT_3V85_ADV //////////////////////////////
+		Test_buffer =  AremoveMinMax4(cnt, mCH+1); // VBAT_3V85_ADV
+		Single_V_Val = (((float)Test_buffer / 32768) * 5.0);
+		//////////////////////// VBAT_3V85_ADC //////////////////////////////
+		Test_buffer = BremoveMinMax4(cnt, mCH+1); // VBAT_3V85_ADC
+		if(Test_buffer < 0x7FFF)			Single_I_Val = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[0]) / 0x7FFF * 5) * 596.9376 - 3; 
+		else								Single_I_Val = 0;
+		if(Single_I_Val < 0) Single_I_Val = 0;
+	}
+	else if(mCH == 1)
+	{
+		//////////////////////////// PP1VX_ADV ///////////////////////////
+		Test_buffer =  AremoveMinMax4(cnt, mCH+1); // PP1VX_ADV
+		Single_V_Val = (((float)Test_buffer / 32768) * 5.0);  //PP1VX_ADV
+		/////////////////////////////////////////////// PP1VX_ADC ////////////////////////////////////////////
+		Test_buffer = BremoveMinMax4(cnt, mCH+1); // PP1VX_ADC
+		if(Test_buffer < 0x7FFF)			Single_I_Val = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[1]) / 0x7FFF * 5) * 107.9; //110.9162;
+		else								Single_I_Val = 0;
+		if(Single_I_Val < 0) Single_I_Val = 0;
+	}
+	else if(mCH == 2)
+	{
+		///////////////////////////// PP1V2 V //////////////////////////////
+		Test_buffer = AremoveMinMax4(cnt, mCH+1); //PP1V2 V
+		Single_V_Val = (((float)Test_buffer / 32768) * 5.0);
+		///////////////////////////////////////////// PP1V2 I ////////////////////////////////////////////////
+		Test_buffer = BremoveMinMax4(cnt, mCH+1); //PP1V2 I
+		if(Test_buffer < 0x7FFF)			Single_I_Val = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[2]) / 0x7FFF * 5) * 5.7263;
+		else								Single_I_Val = 0;
+		if(Single_I_Val < 0) Single_I_Val = 0;
+	}
+	else if(mCH == 3)
+	{	
+		////////////////////////////// PP1V24 V /////////////////////////////
+		Test_buffer = AremoveMinMax4(cnt, mCH+1); //PP1V24 V
+		if(Test_buffer < 0x7FFF)			Single_V_Val = (((float)Test_buffer / 32768) * 5.0);
+		else								Single_V_Val = (-1)*(((float)(0xFFFF - Test_buffer) / 32768) * 5.0);
+		////////////////////////////////////////////// PP1V24 I ////////////////////////////////////////////////
+		Test_buffer = BremoveMinMax4(cnt, mCH+1); //PP1V24 I
+		if(Test_buffer < 0x7FFF)			Single_I_Val = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[3]) / 0x7FFF * 5) * 103.2321;
+		else								Single_I_Val = 0;
+		if(Single_I_Val < 0) Single_I_Val = 0;
+	}
+	else if(mCH > 3)
+	{
+		const float Val_Offset_Table[9] = {
+			1.0f,  // AB_DISPLAY_VSSEL_I_MEAS_P     // mCH = 4;
+			1.0f,  // AB_DISPLAY_VDDEL_I_MEAS_P     // mCH = 5;
+			1.0f,  // AB_DISPLAY_AVDDH1_I_MEAS_P    // mCH = 6;
+			1.0f,  // AB_DISPLAY_AVDDH2_I_MEAS_P    // mCH = 7;
+			1.0f,  // AB_DISPLAY_VGL1_I_MEAS_P      // mCH = 8;
+			1.0f,  // AB_DISPLAY_VGL2_I_MEAS_P      // mCH = 9;
+			1.0f,  // AB_DISPLAY_VGL3_I_MEAS_P      // mCH = 10;
+			1.0f,  // AB_DISPLAY_VGH1_I_MEAS_P      // mCH = 11;
+			1.0f   // AB_DISPLAY_VGH2_I_MEAS_P      // mCH = 12;
+		}; 
+	
+		if(mCH > 12)			return;
+		Val_Offset = Val_Offset_Table[mCH - 4];
+	
+		/////////////////////////////// AVDDH_O ////////////////////////////
+		Test_buffer = AremoveMinMax4(cnt, 6); // PP6V8_PMIC_DISPLAY_AVDDH_O
+		Single_V_Val = (((float)Test_buffer / 32768) * 5.0);
+		/////////////////////////////// AVDDH_I_ADC ////////////////////////
+		Test_buffer = BremoveMinMax4(cnt, 6); // AVDDH_I_ADC
+	
+		if(Test_buffer < 0x7FFF)	Single_I_Val = (((float)(Test_buffer)) / 0x7FFF * 5) * Val_Offset;
+		else 						Single_I_Val = (((float)(0xFFFF - Test_buffer)) / 0x7FFF * 5) * Val_Offset;
+	
+		if(Single_I_Val < 0)		Single_I_Val = 0;
+	}
+
+}
+
+void ADS8686_Measure_X4022(unsigned char cnt, unsigned char mCH)
+{
+	unsigned short Test_buffer;
+	unsigned char loop, loop1;
+	unsigned short Temp_Value;
+	float Val_Offset;
+	unsigned char vi_index;
+
+	// ADC Measure using ADS8686 #1
+	//printf("ADS8686 Burst Seq Mode\r\n");
+
+	for(loop1 = 0; loop1 < cnt; loop1++)
+	{
+		for(loop = 0; loop < cnt; loop++)
+		{
+			CompData_CHA1[loop] = ADS8686_ADC_ET(0, 0); // VBAT_3V85_ADV
+			CompData_CHB1[loop] = ADS8686_ADC_ET(1, 0); // VBAT_3V85_ADC
+
+			CompData_CHA2[loop] = ADS8686_ADC_ET(0, 1); // PP1VX_ADV
+			CompData_CHB2[loop] = ADS8686_ADC_ET(1, 1); // PP1VX_ADC
+
+			CompData_CHA3[loop] = ADS8686_ADC_ET(0, 2); // PP1V2_ADV
+			CompData_CHB3[loop] = ADS8686_ADC_ET(1, 2); // PP1V2_ADC
+
+			CompData_CHA4[loop] = ADS8686_ADC_ET(0, 3); // PP1V24_ADV
+			CompData_CHB4[loop] = ADS8686_ADC_ET(1, 3); // PP1V24_ADC
+		}
+		Adc_loop_CHA1[loop1] = AremoveMinMax1(cnt, 1); // VBAT_3V85_ADV
+		Adc_loop_CHB1[loop1] = BremoveMinMax1(cnt, 1); // VBAT_3V85_ADC
+
+		Adc_loop_CHA2[loop1] = AremoveMinMax1(cnt, 2); // PP1VX_ADV
+		Adc_loop_CHB2[loop1] = BremoveMinMax1(cnt, 2); // PP1VX_ADC
+
+		Adc_loop_CHA3[loop1] = AremoveMinMax1(cnt, 3); // PP1V2_ADV
+		Adc_loop_CHB3[loop1] = BremoveMinMax1(cnt, 3); // PP1V2_ADC
+
+		Adc_loop_CHA4[loop1] = AremoveMinMax1(cnt, 4); // PP1V24_ADV
+		Adc_loop_CHB4[loop1] = BremoveMinMax1(cnt, 4); // PP1V24_ADC
+	}
+
+	if(mCH > 3)
+	{	
+		X4022_Expand_Ctr(mCH - 4);
+		for(loop1 = 0; loop1 < cnt; loop1++)
+		{
+			for(loop = 0; loop < cnt; loop++)
+			{
+				CompData_CHA9[loop] = ADS8686_ADC_SINGLE(0, 5); // PNVAR_PMIC_DISPLAY_VGL_O
+				CompData_CHB9[loop] = ADS8686_ADC_SINGLE(1, 5); // VGL_I_ADC		
+			}
+			Adc_loop_CHA9[loop1] = AremoveMinMax1(cnt, 9); // PNVAR_PMIC_DISPLAY_VGL_O
+			Adc_loop_CHB9[loop1] = BremoveMinMax1(cnt, 9); // VGL_I_ADC
+		}
+	}
+
+	//////////////////////// VBAT_3V85_ADV //////////////////////////////
+	Test_buffer =  AremoveMinMax2(cnt, 1); // VBAT_3V85_ADV
+	VI_Value[0] = (((float)Test_buffer / 32768) * 5.0);
+#if AD_Debug
+	printf("VBAT V : %fV %d \r\n", VI_Value[0], Test_buffer);
+#endif
+	////////////////////////////////////// VBAT_3V85_ADC //////////////////////////////////////////////////
+	Test_buffer = BremoveMinMax2(cnt, 1); // VBAT_3V85_ADC
+	if(Test_buffer < 0x7FFF)		VI_Value[1] = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[0]) / 0x7FFF * 5) * 596.9376 - 3; // 240909 pty
+	else		VI_Value[1] = 0;
+	if(VI_Value[1] < 0)	VI_Value[1] = 0;
+#if AD_Debug
+	printf("VBAT I  : %fmA %d \r\n", VI_Value[1], Test_buffer);
+#endif
+	//////////////////////////// PP1VX_ADV ///////////////////////////
+	Test_buffer =  AremoveMinMax2(cnt, 2); // PP1VX_ADV
+	VI_Value[2] = (((float)Test_buffer / 32768) * 5.0);	 //PP1VX_ADV
+#if AD_Debug
+	printf("PP1VX V  : %fV %d \r\n", VI_Value[2], Test_buffer);
+#endif
+	/////////////////////////////////////////////// PP1VX_ADC ////////////////////////////////////////////
+	Test_buffer = BremoveMinMax2(cnt, 2); // PP1VX_ADC
+	if(Test_buffer < 0x7FFF)		VI_Value[3] = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[1]) / 0x7FFF * 5) * 107.9; //110.9162;
+	else		VI_Value[3] = 0;
+	if(VI_Value[3] < 0)	VI_Value[3] = 0;
+#if AD_Debug
+	printf("PP1VX I : %fmA %d \r\n", VI_Value[3], Test_buffer);
+#endif
+	///////////////////////////// PP1V2 V //////////////////////////////
+	Test_buffer = AremoveMinMax2(cnt, 3); //PP1V2 V
+	VI_Value[4] = (((float)Test_buffer / 32768) * 5.0);
+#if AD_Debug
+	printf("PP1V2 V : %fV %d \r\n", VI_Value[4], Test_buffer);
+#endif
+	///////////////////////////////////////////// PP1V2 I ////////////////////////////////////////////////
+	Test_buffer = BremoveMinMax2(cnt, 3); //PP1V2 I
+	if(Test_buffer < 0x7FFF)	VI_Value[5] = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[2]) / 0x7FFF * 5) * 5.7263;
+	else		VI_Value[5] = 0;
+	if(VI_Value[5] < 0)	VI_Value[5] = 0;
+#if AD_Debug
+	printf("PP1V2 I : %fmA %d \r\n", VI_Value[5], Test_buffer);
+#endif
+	////////////////////////////// PP1V24 V /////////////////////////////
+	Test_buffer = AremoveMinMax2(cnt, 4); //PP1V24 V
+	if(Test_buffer < 0x7FFF)		VI_Value[6] = (((float)Test_buffer / 32768) * 5.0);
+	else		VI_Value[6] = (-1)*(((float)(0xFFFF - Test_buffer) / 32768) * 5.0);
+#if AD_Debug
+	printf("PP1V24 V : %fV %d \r\n", VI_Value[6], Test_buffer);
+#endif
+	////////////////////////////////////////////// PP1V24 I ////////////////////////////////////////////////
+	Test_buffer = BremoveMinMax2(cnt, 4); //PP1V24 I
+	if(Test_buffer < 0x7FFF)		VI_Value[7] = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[3]) / 0x7FFF * 5) * 103.2321;
+	else		VI_Value[7] = 0;
+	if(VI_Value[7] < 0)	VI_Value[7] = 0;
+#if AD_Debug
+	printf("PP1V24 I : %fmA %d \r\n", VI_Value[7], Test_buffer);
+#endif
+	else if(mCH > 3)
+	{
+		const float Val_Offset_Table[9] = {
+			1.0f,  // AB_DISPLAY_VSSEL_I_MEAS_P 	// mCH = 4
+			1.0f,  // AB_DISPLAY_VDDEL_I_MEAS_P 	// mCH = 5
+			1.0f,  // AB_DISPLAY_AVDDH1_I_MEAS_P	// mCH = 6
+			1.0f,  // AB_DISPLAY_AVDDH2_I_MEAS_P	// mCH = 7
+			1.0f,  // AB_DISPLAY_VGL1_I_MEAS_P		// mCH = 8
+			1.0f,  // AB_DISPLAY_VGL2_I_MEAS_P		// mCH = 9
+			1.0f,  // AB_DISPLAY_VGL3_I_MEAS_P		// mCH = 10
+			1.0f,  // AB_DISPLAY_VGH1_I_MEAS_P		// mCH = 11
+			1.0f   // AB_DISPLAY_VGH2_I_MEAS_P		// mCH = 12
+		};
+	
+		if(mCH > 12)	return;
+		Val_Offset = Val_Offset_Table[mCH - 4];
+	
+		/////////////////////////////// AVDDH_O ////////////////////////////
+		Test_buffer = AremoveMinMax2(cnt, 9); // PP6V8_PMIC_DISPLAY_AVDDH_O
+		Single_V_Val = (((float)Test_buffer / 32768.0f) * 5.0f);
+	
+		/////////////////////////////// AVDDH_I_ADC ////////////////////////
+		Test_buffer = BremoveMinMax2(cnt, 9); // AVDDH_I_ADC
+	
+		if(Test_buffer < 0x7FFF)	Single_I_Val = (((float)Test_buffer) / 0x7FFF * 5.0f) * Val_Offset;
+		else						Single_I_Val = (((float)(0xFFFF - Test_buffer)) / 0x7FFF * 5.0f) * Val_Offset;
+	
+		if(Single_I_Val < 0)		Single_I_Val = 0;
+
+		vi_index = 8 + ((mCH - 4) * 2);
+	
+		VI_Value[vi_index]	   = Single_V_Val;
+		VI_Value[vi_index + 1] = Single_I_Val;
 	}
 }
 

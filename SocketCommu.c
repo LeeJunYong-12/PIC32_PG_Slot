@@ -48,7 +48,7 @@ unsigned int TP_measure_On = 0;
 //unsigned int Total_Length = 0;
 unsigned char PocbDownloadStart = 0;
 
-extern float VI_Value[18];
+extern float VI_Value[26];
 extern float Single_V_Val;
 extern float Single_I_Val;
 
@@ -359,7 +359,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			if(pPacket->Para1 == 1) //ON
 			{
 			    TCA9555_INIT();
-				TCA9555_CONTROL(pPacket->Para2);
+				TCA9555_CONTROL_CUSTOM(pPacket->Para2);
 				delay_m(1);
 			}
 			SendAckPack(1);
@@ -370,7 +370,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 
 			if(pPacket->Para1 == 1) //ON
 			{
-				BUBO_WRITE(pPacket->Para2);
+				BUBO_WRITE_CUSTOM(pPacket->Para2);
 			}
 			SendAckPack(1);
 		}
@@ -1831,7 +1831,8 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,6,4,0};
+	unsigned char appVersioin[4] = {26,6,8,0};
+	//unsigned char appVersioin[4] = {26,6,4,0};
 	//unsigned char appVersioin[4] = {26,6,1,0};
 	//unsigned char appVersioin[4] = {26,4,8,0};
 	//unsigned char appVersioin[4] = {26,4,3,0};

@@ -894,6 +894,24 @@ void ET_DPRedirveEn(void)
 	ET_RDV_UTIL_SeqWrite(0x0E,0x0C, temp, 1);
 }
 
+bool TCA9544A_Sel_CH(uint8_t channel) {
+    if(channel>3) return false;
+
+    uint8_t cmd = 0b100; // B2=1
+    switch(channel) {
+        case 0: cmd |= 0b00; break;
+        case 1: cmd |= 0b01; break;
+        case 2: cmd |= 0b10; break;
+        case 3: cmd |= 0b11; break;
+    }
+
+    i2c_Start();
+    if(i2c_SendByte(TCA9544A_ADDR <<1)) { i2c_Stop(); return false; }
+    if(i2c_SendByte(cmd)) { i2c_Stop(); return false; }
+    i2c_Stop();
+    return true;
+}
+
 
 #if 0
 #endif
@@ -1303,6 +1321,7 @@ void TCA9555_CONTROL(unsigned char port)
 void TCA9555_CONTROL_CUSTOM(unsigned char port)
 {
 	unsigned char slaveAddr;
+	unsigned char off = 0;
 	
 	slaveAddr = TCA9555;
 
@@ -1313,11 +1332,11 @@ void TCA9555_CONTROL_CUSTOM(unsigned char port)
 
 	if(port == 0x10	|| port == 0x20 || port == 0x40 || port == 0x80)
 	{
-		UTIL_SeqWrite(slaveAddr, TCA_Port1_OUT, port, 1);
+		UTIL_SeqWrite(slaveAddr, TCA_Port1_OUT, &port, 1);
 	}
 	else
 	{
-		UTIL_SeqWrite(slaveAddr, TCA_Port1_OUT, 0x00, 1);
+		UTIL_SeqWrite(slaveAddr, TCA_Port1_OUT, &off, 1);
 	}
 }
 

@@ -1,6 +1,9 @@
 #define T_Carrier_SLAVE_ADDRESS  0x70
 #define MLX90614 0xB4
 
+#define TCA9544A_ADDR 	0x70
+
+
 //**** MLX60614 Ram ****//
 #define Ta				0x06
 #define Tobj1			0x07
@@ -102,6 +105,9 @@ unsigned char i2c_ReceiveByte(unsigned char ack);
 void UTIL_SeqRead(unsigned char deviceID,unsigned char addr, unsigned char *buffer, unsigned char count);
 void UTIL_SeqWrite(unsigned char slaveAddr,unsigned char Index, unsigned char *pBuf, unsigned char ucBufLen);
 void Send_DPRedirveEn(void);
+
+bool TCA9544A_Sel_CH(uint8_t channel);
+
 
 
 void i2c_24AA025_Start(void);
