@@ -416,14 +416,18 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			else if(I_VSSEL_RANGE == _mA_Rg)
 			{
 				//ET_ELVSS_Range_uA_LOW;  // RD1
-				if(PocbSetting.gm_MODEL_NAME == 970)	Data[0]=0x04; // 0b 0000 0100
-				else									Data[0]=0x57; // 0b 0101 0111 // VGLO_EN // VSSEL_mA
+				if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB)
+					Data[0]=0x04; // 0b 0000 0100
+				else
+					Data[0]=0x57; // 0b 0101 0111 // VGLO_EN // VSSEL_mA
 			}
 			else
 			{
 				//ET_ELVSS_Range_uA_HIGH;
-				if(PocbSetting.gm_MODEL_NAME == 970)	Data[0]=0x0E; // 0b 0000 1110
-				else 									Data[0]=0xD7; // 0b 1101 0111 // VGLO_EN // VSSEL_uA
+				if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB)
+					Data[0]=0x0E; // 0b 0000 1110
+				else
+					Data[0]=0xD7; // 0b 1101 0111 // VGLO_EN // VSSEL_uA
 			}
 			UTIL_SeqWrite(0x46,Output_PORT0, Data, 1);
 			SendAckPack(1);
@@ -805,20 +809,32 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			unsigned char Read_EEP_RESULT[250] ={0,};
 			unsigned char OKNGResult = 0;
 
-			if(PocbSetting.gm_MODEL_NAME == 970)
+			if(PocbSetting.gm_MODEL_NAME == D970_OB)
 			{
-				printf("D970_E2PROM_BCR:Start..\n\r");
+				printf("D970_OB_E2PROM_BCR:Start..\n\r");
 				OKNGResult = D99X_EEP_QRCode_Read(Read_EEP_RESULT);
-				printf("D970_E2PROM_BCR:End %d\n\r",OKNGResult);
+				printf("D970_OB_E2PROM_BCR:End %d\n\r",OKNGResult);
+
+				SendBCRLONGPACKE(Read_EEP_RESULT, 173, OKNGResult);
+			}
+			else if(PocbSetting.gm_MODEL_NAME == D970_SB)
+			{
+				printf("D970_SB_E2PROM_BCR:Start..\n\r");
+				OKNGResult = D970_SB_EEP_QRCode_Read(Read_EEP_RESULT);
+				printf("D970_SB_E2PROM_BCR:End %d\n\r",OKNGResult);
+				
+				SendBCRLONGPACKE(Read_EEP_RESULT, 173, OKNGResult);
 			}
 			else
 			{	
 				printf("D99X_E2PROM_BCR:Start..\n\r");
 				OKNGResult = D99X_EEP_QRCode_Read(Read_EEP_RESULT);
 				printf("D99X_E2PROM_BCR:End %d\n\r",OKNGResult);
+
+				SendBCRLONGPACKE(Read_EEP_RESULT, 173, OKNGResult);
 			}
 			//memcpy(Read_EEP_RESULT, QR_Data_string, sizeof(QR_Data_string));
-			SendBCRLONGPACKE(Read_EEP_RESULT, 173, OKNGResult);
+			//SendBCRLONGPACKE(Read_EEP_RESULT, 173, OKNGResult);
 		}
 		else if (!strcmp( pPacket->FunName , "f_VARIABLE_PAT" ))
 		{	   		
@@ -1258,6 +1274,52 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			DPM7K_Read_Fun(0x33, 0xFA, 2);	
 			SendOCRDPack(read_table, 2);
 		}
+		else if(strncmp(pPacket->FunName, "aux.write", 9) == 0) 
+		{
+			printf("%s => Addr : 0x%08X \r\n", pPacket->FunName, pPacket->Addr);
+			
+			data[0] = 0x00;	data[1] = 0x20;
+			if(!strcmp( pPacket->FunName , "aux.write.sb" )){
+				data[2] = 0x10;                                                       
+			}
+			else if(!strcmp( pPacket->FunName , "aux.write.sb256" )){
+				data[2] = 0x12;                                                       
+			}
+
+			data[3] = (pPacket->ParaLength - 1); 
+			data[4] = (pPacket->Addr) & 0xFF;	    
+			data[5] = (pPacket->Addr >> 8) & 0xFF;  
+			data[6] = (pPacket->Addr >> 16) & 0xFF;
+			data[7] = (pPacket->Addr >> 24) & 0xFF;
+			
+			memcpy(&data[8], pPacket->Data, pPacket->ParaLength);
+			if(DP_Write_Pointer(0x31, (pPacket->ParaLength + 8), data))		SendOCAckPack(pPacket->flag);
+			else 															SendOCAckPack(_NG);
+		}
+		else if(strncmp(pPacket->FunName, "aux.read", 8) == 0) 
+		{
+			printf("%s => Addr : 0x%08X \r\n", pPacket->FunName, pPacket->Addr);
+			
+			data[0] = 0x00;	data[1] = 0x20;
+			if(!strcmp( pPacket->FunName , "aux.read.sb" )){
+				data[2] = 0x11;                                                       
+			}
+			else if(!strcmp( pPacket->FunName , "aux.read.sb256" )){
+				data[2] = 0x13;                                                       
+			}
+
+			data[3] = (pPacket->ParaLength - 1); 
+			data[4] = (pPacket->Addr) & 0xFF;		
+			data[5] = (pPacket->Addr >> 8) & 0xFF;	
+			data[6] = (pPacket->Addr >> 16) & 0xFF;
+			data[7] = (pPacket->Addr >> 24) & 0xFF;
+			DP_Read_Pointer(0x31, 8, data);
+
+			delay_m(1);
+			DPM7K_Read_Fun(0x33, 0xFA, pPacket->ParaLength);
+
+			SendOCRDPack(read_table, pPacket->ParaLength);
+		}
 		else
 		{
 			//printf("pPacket->FunName = %s : %d \r\n", pPacket->FunName, pPacket->Addr);
@@ -1274,9 +1336,10 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			else if(!strcmp( pPacket->FunName , "PROBE_ALIGN_Y" )) 		DPM7K_ALIGN_Y();
 			else if(!strcmp( pPacket->FunName , "PROBE_ALIGN_XY" )) 	DPM7K_ALIGN_XY();
 			else if(!strcmp( pPacket->FunName , "CIRCLE7_INIT" )) 		CIRCLE7_INIT();
+			else if(!strcmp( pPacket->FunName , "IDLE_Enable" )) 		IDLE_Enable();
+			else if(!strcmp( pPacket->FunName , "IDLE_Disable" )) 		IDLE_Disable();
 			SendOCAckPack(pPacket->flag);
 		}
-
 	}
 	else if(pHeader->PacketType == E_OC_VI_PACKET) //f_OC_VI_CHK->(ALL, 1, Mode, Type); 
 	{ 	
@@ -1437,7 +1500,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			DP_Write(0xF8, 2, (pPacket->CIRCLE_Y4 & 0xFF), ((pPacket->CIRCLE_Y4 & 0xFF00) >> 8));				 //spi.write 0xF8	y4	  # Y4
 			DP_Write(0xF9, 2, (pPacket->CIRCLE_W & 0xFF), ((pPacket->CIRCLE_W & 0xFF00) >> 8)); 				  //spi.write 0xF9	 w	   # W
 
-			if(PocbSetting.gm_MODEL_NAME == 970)
+			if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB)
 			{
 				DP_Write(0xE7, 2, 0x00, 0x00); // h	 
 			}
@@ -1831,7 +1894,8 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,6,8,0};
+	unsigned char appVersioin[4] = {26,6,22,0};
+	//unsigned char appVersioin[4] = {26,6,8,0};
 	//unsigned char appVersioin[4] = {26,6,4,0};
 	//unsigned char appVersioin[4] = {26,6,1,0};
 	//unsigned char appVersioin[4] = {26,4,8,0};

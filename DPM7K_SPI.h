@@ -5,6 +5,8 @@
 #define FlashEraseTimeOut           300
 #define FlashWriteTimeOut           150 //200
 
+
+
 #define    HW_STS       0//0//1
 #define    DP_Time      300//2//10
 
@@ -96,6 +98,9 @@ void DP_XSYNC_EN(void);
 void SDPLineMode_En(void);
 void SDPFrameMode_En(void);
 
+void IDLE_Enable(void);
+void IDLE_Disable(void);
+
 void FWrite_Init(void);
 void FWrite_CheckSum(void);
 
@@ -105,8 +110,6 @@ void CIRCLE3_W511_BGR373(void);
 void CIRCLE3_W511_BGR200(void);
 void CIRCLE3_W374(char hv);
 void CIRCLE3_W511(char hv);
-
-
 
 
 void DPM7K_CIRCLE6(char h0, char h1, char w0, char w1, char w2, char w3);

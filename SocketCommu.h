@@ -14,6 +14,10 @@
 #define CHK_LEN      10
 #define GAMMA_LEN    57600
 
+#define D970_OB		970U
+#define D970_SB		9702U
+
+
 #define CH_POS_MAX   24
 
 enum PACKET_TYPE{

@@ -2046,7 +2046,7 @@ void ADS8686_Measure_D99X(unsigned char cnt)
 
 	// ADC Measure using ADS8686 #1
 	//printf("ADS8686 Burst Seq Mode\r\n");
-	if(PocbSetting.gm_MODEL_NAME == 970){;;;} // skip @ D970
+	if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB){;;;} // skip @ D970
 	else
 	{
 		VGL_Expand_Ctr(0x57); // VGLL_EN 
@@ -2105,7 +2105,7 @@ void ADS8686_Measure_D99X(unsigned char cnt)
 		Adc_loop_CHB8[loop1] = BremoveMinMax1(cnt, 8); // N.C
 	}
 
-	if(PocbSetting.gm_MODEL_NAME == 970){;;;} // skip @ D970
+	if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB){;;;} // skip @ D970
 	else
 	{	
 		VGL_Expand_Ctr(0x4F); // VGLO_EN	
@@ -2280,7 +2280,7 @@ void ADS8686_RE_AUTO_VI(unsigned char cnt, unsigned char mCH)
 	
 	// ADC Measure using ADS8686 #1
 	//printf("ADS8686 Burst Seq Mode\r\n");
-	if(PocbSetting.gm_MODEL_NAME == 970){;;;} // skip @ D970
+	if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB){;;;} // skip @ D970
 	else
 	{
 		VGL_Expand_Ctr(0x57); // VGLL_EN 
@@ -2295,7 +2295,7 @@ void ADS8686_RE_AUTO_VI(unsigned char cnt, unsigned char mCH)
 		Adc_loop_CHA_S[loop1] = AremoveMinMax3(cnt, mCH+1); // PP1VX_ADV
 		Adc_loop_CHB_S[loop1] = BremoveMinMax3(cnt, mCH+1); // PP1VX_ADC
 	}
-	if(PocbSetting.gm_MODEL_NAME == 970){;;;} // skip @ D970
+	if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB){;;;} // skip @ D970
 	else
 	{	
 		VGL_Expand_Ctr(0x4F); // VGLO_EN	
@@ -2445,7 +2445,7 @@ void ADS8686_HW_LIMIT_VI(unsigned char cnt, unsigned char mCH)
 	
 	// ADC Measure using ADS8686 #1
 	//printf("ADS8686 Burst Seq Mode\r\n");
-	if(PocbSetting.gm_MODEL_NAME == 970){;;;} // skip @ D970
+	if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB){;;;} // skip @ D970
 	else
 	{
 		VGL_Expand_Ctr(0x57); // VGLL_EN 
@@ -2460,7 +2460,7 @@ void ADS8686_HW_LIMIT_VI(unsigned char cnt, unsigned char mCH)
 		Adc_loop_CHA_S[loop1] = AremoveMinMax3(cnt, mCH+1); // PP1VX_ADV
 		Adc_loop_CHB_S[loop1] = BremoveMinMax3(cnt, mCH+1); // PP1VX_ADC
 	}
-	if(PocbSetting.gm_MODEL_NAME == 970){;;;} // skip @ D970
+	if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB){;;;} // skip @ D970
 	else
 	{	
 		VGL_Expand_Ctr(0x4F); // VGLO_EN	
