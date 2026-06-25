@@ -1234,7 +1234,6 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		}
 		else if(strncmp(pPacket->FunName, "dp.idle", 7) == 0) 
 		{
-			data[0] = 0x00;	data[1] = 0x20;
 			if(!strcmp( pPacket->FunName , "dp.idle.enable" )){
 				IDLE_Enable();
 			}
