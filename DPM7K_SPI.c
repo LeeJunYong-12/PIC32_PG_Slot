@@ -2434,6 +2434,14 @@ void IDLE_Disable(void)
 	DP_Write(0x31, 4, 0x04, 0x10, 0x05, 0x00);  
 }
 
+void IDLE_Interval(unsigned char *pData)
+{
+	unsigned char higherByte = pData[0];
+	unsigned char lowerByte = pData[1];
+	
+	DP_Write(0x31, 6, 0x14, 0x10, 0x00, 0x00, lowerByte, higherByte);  
+}
+
 void DP_DBV_Change(int DBV)
 {
 	int h_DBV_D = 0;

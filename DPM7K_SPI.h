@@ -100,6 +100,7 @@ void SDPFrameMode_En(void);
 
 void IDLE_Enable(void);
 void IDLE_Disable(void);
+void IDLE_Interval(unsigned char *pData);
 
 void FWrite_Init(void);
 void FWrite_CheckSum(void);

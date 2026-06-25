@@ -1232,6 +1232,21 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			if(DP_Write_Pointer(0x31, (pPacket->ParaLength + 8), data))		SendOCAckPack(pPacket->flag);
 			else 															SendOCAckPack(_NG);
 		}
+		else if(strncmp(pPacket->FunName, "dp.idle", 7) == 0) 
+		{
+			data[0] = 0x00;	data[1] = 0x20;
+			if(!strcmp( pPacket->FunName , "dp.idle.enable" )){
+				IDLE_Enable();
+			}
+			else if(!strcmp( pPacket->FunName , "dp.idle.disable" )){				
+				IDLE_Disable();
+			}
+			else if(!strcmp( pPacket->FunName , "dp.idle.interval" )){
+				IDLE_Interval(pPacket->Data);
+			}			
+			
+			SendOCAckPack(pPacket->flag);
+		}
 		else if(strncmp(pPacket->FunName, "x2846.spi.write", 15) == 0) 
 		{
 			//x2846.spi.write	10h	A0h	00h	00h	addr [7:0]	addr [15:8]	00h	00h	wdata [7:0]	wdata [15:8] 00h 00h
@@ -1894,7 +1909,7 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,6,22,0};
+	unsigned char appVersioin[4] = {26,6,25,0};
 	//unsigned char appVersioin[4] = {26,6,8,0};
 	//unsigned char appVersioin[4] = {26,6,4,0};
 	//unsigned char appVersioin[4] = {26,6,1,0};
