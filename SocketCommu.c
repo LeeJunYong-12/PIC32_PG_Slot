@@ -1350,8 +1350,6 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			else if(!strcmp( pPacket->FunName , "PROBE_ALIGN_Y" )) 		DPM7K_ALIGN_Y();
 			else if(!strcmp( pPacket->FunName , "PROBE_ALIGN_XY" )) 	DPM7K_ALIGN_XY();
 			else if(!strcmp( pPacket->FunName , "CIRCLE7_INIT" )) 		CIRCLE7_INIT();
-			else if(!strcmp( pPacket->FunName , "IDLE_Enable" )) 		IDLE_Enable();
-			else if(!strcmp( pPacket->FunName , "IDLE_Disable" )) 		IDLE_Disable();
 			SendOCAckPack(pPacket->flag);
 		}
 	}
