@@ -3166,9 +3166,6 @@ void AD_measure(unsigned char cnt)
 {
 	unsigned char i;
 
-	ADS8686_Measure_D99X(cnt);
-
-#if 0
 	if(PocbSetting.gm_MODEL_NAME == X4022)
 	{
 		ADS8686_Measure_X4022(cnt, 0);
@@ -3182,14 +3179,13 @@ void AD_measure(unsigned char cnt)
 	{
 		ADS8686_Measure_D99X(cnt);
 	}
-#endif
 }
 
 void AD_measure_SINGLE(unsigned char cnt, unsigned char Type)
 {
 	if(PocbSetting.gm_MODEL_NAME == X4022)
 	{
-		ADS8686_RE_AUTO_VI_X4022(cnt, Type); 
+		X4022_TI_SYNC_VI(cnt, Type); 
 	}
 	else
 	{

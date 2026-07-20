@@ -1378,8 +1378,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		if(pPacket->Mode == 0) 		Current_measure_Type = 3; // Single
 		else if(pPacket->Mode == 1)	Current_measure_Type = 4; // Continue
 
-		//AD_measure_SINGLE(8, pPacket->Type);
-		X4022_TI_SYNC_VI(8, pPacket->Type);
+		AD_measure_SINGLE(8, pPacket->Type);
 		sendSingeVIPack();
 	}
 	else if(pHeader->PacketType == E_DUAL_BOX_PACKET)
@@ -1835,7 +1834,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 				bg_rgb[2] = 0;
 
 				//Position
-				x[0] = 0; //pPacket->POS_BOX_LEFT_TOP[0];
+				x[0] = pPacket->POS_BOX_LEFT_TOP[0];
 				y[0] = pPacket->POS_BOX_RIGHT_BOT[0];
 
 				x[1] = pPacket->POS_BOX_LEFT_TOP[1];
