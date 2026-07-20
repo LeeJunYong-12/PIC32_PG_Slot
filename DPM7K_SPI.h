@@ -5,8 +5,6 @@
 #define FlashEraseTimeOut           300
 #define FlashWriteTimeOut           150 //200
 
-
-
 #define    HW_STS       0//0//1
 #define    DP_Time      300//2//10
 
@@ -86,7 +84,8 @@ void FWrite_CheckSum(void);
 void FLASH_Write_Ack(void);
 
 void POCB_FlashMemoryWrite(unsigned char *Result);
-char OC_DATA_Write(unsigned char* pBuff, unsigned int nSize);
+char OC_FLASH_DATA_Write(unsigned char* pBuff, unsigned int nSize);
+char OC_SRAM_DATA_Write(unsigned char* pBuff, unsigned int nSize);
 
 
 void ALPM_Enable(void);
@@ -111,6 +110,8 @@ void CIRCLE3_W511_BGR373(void);
 void CIRCLE3_W511_BGR200(void);
 void CIRCLE3_W374(char hv);
 void CIRCLE3_W511(char hv);
+
+
 
 
 void DPM7K_CIRCLE6(char h0, char h1, char w0, char w1, char w2, char w3);

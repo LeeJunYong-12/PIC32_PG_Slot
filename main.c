@@ -83,7 +83,6 @@ void POWER_HW_LIMIT_SET(void);
 
 int main ( void )
 {
-
     /* Initialize all MPLAB Harmony modules, including application(s). */
     delay_m(100);
     SYS_Initialize ( NULL );
@@ -100,8 +99,6 @@ int main ( void )
 
 	delay_m(100);
     TI_ADC_RESET_HIGH;
-
-	//InitRandom();
 
     while ( true )
     {
@@ -123,7 +120,9 @@ int main ( void )
         	//TEST_LED_LOW;
             if (Current_measure_Type == 1){
 				AD_measure(4);
-				sendD99XVIPack();
+
+				if(PocbSetting.gm_MODEL_NAME == X4022)	sendX4022VIPack();
+				else									sendD99XVIPack();
            	}
             else{
 				AD_meaure_HW_Limit(8);
@@ -145,25 +144,25 @@ int main ( void )
 					MLX90614_Temp_ALL(0x07, 0); // carrier temp
 					MLX90614_Temp_ALL(0x07, 1); // et temp
 				}
-				else if(PocbSetting.gm_MODEL_TYPE == 5)
-				{
-				    TCA9544A_Sel_CH(0);
-					MLX90614_Temp(0x07, 0); 
-					
-				    TCA9544A_Sel_CH(1);
-					MLX90614_Temp(0x07, 0); 
-					
-				    TCA9544A_Sel_CH(2);
-					MLX90614_Temp(0x07, 0); 
-				}
 				else
 				{
-					MLX90614_Temp(0x07, PocbSetting.gm_MODEL_TYPE); // PocbSetting.gm_MODEL_TYPE == 0 AT CARRIER, 1 AT ET
+					if(PocbSetting.gm_TEMP_CHANNEL > 0)
+					{
+						// 1: High  2: Middle  3: Low 
+						TCA9544A_Sel_CH(PocbSetting.gm_TEMP_CHANNEL - 1);
+						MLX90614_Temp(0x07, 0);
+					}
+					else
+					{
+						// PocbSetting.gm_MODEL_TYPE == 0 AT CARRIER, 1 AT ET
+						MLX90614_Temp(0x07, PocbSetting.gm_MODEL_TYPE); 
+					}
+					
+					printf("Temp : %.2f\r\n", GlobalSetting1.C_Temp);
 				}
             }
 			ETInfo.ET_Temp_chk = 0;
         }
-
     }
     /* Execution should not come here during normal operation */
 
@@ -279,6 +278,7 @@ void Port_Init(void)
 	PP16V0_UTIL_EN_OUTPUT;
 	FPGA_RESETB_3V3_OUTPUT;
 	UTIL_3V3_GPIO5_OUT;
+	VSSEL_EN_OUTPUT;
 /////////// D970 ADD ///////////////
 
 	GPIO_SW_SEL0_HIGH;
@@ -351,6 +351,7 @@ void Port_Init(void)
 	PP16V0_UTIL_EN_LOW;     //	PN16V0_UTIL_EN_LOW;	PP16V0_UTIL_EN_LOW; 
 	UTIL_PWR_EN_OFF;          //PP3V3_UTIL_EN_LOW; PP1V8_UTIL_EN_LOW; //VCC_5V_ON   == PWR_16V_EN_LOW;
 	FPGA_RESETB_3V3_LOW;
+	VSSEL_EN_LOW;
 /////////// D970 ADD ///////////////
 
 	TEST_LED_OUTPUT;

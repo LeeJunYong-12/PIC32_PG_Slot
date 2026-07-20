@@ -164,7 +164,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 
 	lpHEADER_PACKET pHeader;
 	pHeader = (lpHEADER_PACKET)pBuff;
-	//printf("ExeScriptCommand pHeader->PacketType %d\r\n",pHeader->PacketType);
+	//printf("ExeScriptCommand pHeader->Packetf_Type %d\r\n",pHeader->PacketType);
     if (!strcmp(pBuff, "SoftReset"))
     {
         SoftReset();
@@ -416,7 +416,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			else if(I_VSSEL_RANGE == _mA_Rg)
 			{
 				//ET_ELVSS_Range_uA_LOW;  // RD1
-				if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB)
+				if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == X4022)
 					Data[0]=0x04; // 0b 0000 0100
 				else
 					Data[0]=0x57; // 0b 0101 0111 // VGLO_EN // VSSEL_mA
@@ -424,7 +424,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			else
 			{
 				//ET_ELVSS_Range_uA_HIGH;
-				if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB)
+				if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == X4022)
 					Data[0]=0x0E; // 0b 0000 1110
 				else
 					Data[0]=0xD7; // 0b 1101 0111 // VGLO_EN // VSSEL_uA
@@ -644,7 +644,8 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		else if(!strcmp( pPacket->FunName , "f_MODEL_TYPE" ))
 		{
 			PocbSetting.gm_MODEL_TYPE = pPacket->Para1;
-			printf("PocbSetting.gm_MODEL_TYPE = %d \r\n",  pPacket->Para1);
+			PocbSetting.gm_TEMP_CHANNEL = pPacket->Para2;
+			printf("gm_MODEL_TYPE = %d, gm_TEMP_CHANNEL = %d\r\n", pPacket->Para1, pPacket->Para2);
 			SendAckPack(1);
 		}
 		else if(!strcmp( pPacket->FunName , "f_TI_ADC_RST" ))
@@ -814,27 +815,21 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 				printf("D970_OB_E2PROM_BCR:Start..\n\r");
 				OKNGResult = D99X_EEP_QRCode_Read(Read_EEP_RESULT);
 				printf("D970_OB_E2PROM_BCR:End %d\n\r",OKNGResult);
-
-				SendBCRLONGPACKE(Read_EEP_RESULT, 173, OKNGResult);
 			}
-			else if(PocbSetting.gm_MODEL_NAME == D970_SB)
+			else if(PocbSetting.gm_MODEL_NAME == X4022)
 			{
-				printf("D970_SB_E2PROM_BCR:Start..\n\r");
-				OKNGResult = D970_SB_EEP_QRCode_Read(Read_EEP_RESULT);
-				printf("D970_SB_E2PROM_BCR:End %d\n\r",OKNGResult);
-				
-				SendBCRLONGPACKE(Read_EEP_RESULT, 173, OKNGResult);
+				printf("X4022_E2PROM_BCR:Start..\n\r");
+				OKNGResult = X4022_EEP_QRCode_Read(Read_EEP_RESULT);
+				printf("X4022_E2PROM_BCR:End %d\n\r",OKNGResult);			
 			}
 			else
 			{	
 				printf("D99X_E2PROM_BCR:Start..\n\r");
 				OKNGResult = D99X_EEP_QRCode_Read(Read_EEP_RESULT);
 				printf("D99X_E2PROM_BCR:End %d\n\r",OKNGResult);
-
-				SendBCRLONGPACKE(Read_EEP_RESULT, 173, OKNGResult);
 			}
 			//memcpy(Read_EEP_RESULT, QR_Data_string, sizeof(QR_Data_string));
-			//SendBCRLONGPACKE(Read_EEP_RESULT, 173, OKNGResult);
+			SendBCRLONGPACKE(Read_EEP_RESULT, 173, OKNGResult);
 		}
 		else if (!strcmp( pPacket->FunName , "f_VARIABLE_PAT" ))
 		{	   		
@@ -843,6 +838,10 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			GlobalSetting1.gmVARGRed	=	pPacket->Para2;
 			GlobalSetting1.gmVARGGreen	=	pPacket->Para3;
 			GlobalSetting1.gmVARGBlue	=	pPacket->Para4;
+
+			//GlobalSetting1.gmVARGRed	*=	4; //255 -> 1023
+			//GlobalSetting1.gmVARGGreen	*=	4;
+			//GlobalSetting1.gmVARGBlue	*=	4;
 
 			printf("f_VARIABLE_PAT : R(%d), G(%d), B(%d)\r\n",GlobalSetting1.gmVARGRed, GlobalSetting1.gmVARGGreen, GlobalSetting1.gmVARGBlue);
 
@@ -858,6 +857,13 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			DP_Write(0x90, 2, 0x00, 0x00);	 //spi.write 0x90 0x0000		
 			SendAckPack(1);
 		}	
+		else if(!strcmp( pPacket->FunName , "f_RESX_TOGGLE" ))
+		{
+			SEXTP_SEL(1, 0); //Reset off
+			delay_m(5);
+			SEXTP_SEL(1, 1); //Reset on
+			SendAckPack(1);
+		}
 	}
 	///////////////////////////////////////////////////////////////////////////////////// POCB DATA DOWNLOAD
 	else if (pHeader->PacketType == E_DP_WR_PACKET) //21
@@ -1222,11 +1228,18 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 				data[2] = 0x0A;                                                       
 			}*/
 
+#if 0
 			data[3] = (pPacket->ParaLength - 1); 
 			data[4] = (pPacket->Addr) & 0xFF;
 			data[5] = (pPacket->Addr >> 8) & 0xFF;
 			data[6] = 0x1F;
 			data[7] = 0x00;
+#endif
+			data[3] = (pPacket->ParaLength - 1); 
+			data[4] = (pPacket->Addr >> 24) & 0xFF;
+			data[5] = (pPacket->Addr >> 16) & 0xFF;
+			data[6] = (pPacket->Addr >> 8) & 0xFF;
+			data[7] = (pPacket->Addr) & 0xFF;
 
 			memcpy(&data[8], pPacket->Data, pPacket->ParaLength);
 			if(DP_Write_Pointer(0x31, (pPacket->ParaLength + 8), data))		SendOCAckPack(pPacket->flag);
@@ -1301,10 +1314,10 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			}
 
 			data[3] = (pPacket->ParaLength - 1); 
-			data[4] = (pPacket->Addr) & 0xFF;	    
-			data[5] = (pPacket->Addr >> 8) & 0xFF;  
-			data[6] = (pPacket->Addr >> 16) & 0xFF;
-			data[7] = (pPacket->Addr >> 24) & 0xFF;
+			data[4] = (pPacket->Addr >> 16) & 0xFF;	 
+			data[5] = (pPacket->Addr >> 24) & 0xFF;
+			data[6] = (pPacket->Addr) & 0xFF;
+			data[7] = (pPacket->Addr >> 8) & 0xFF;
 			
 			memcpy(&data[8], pPacket->Data, pPacket->ParaLength);
 			if(DP_Write_Pointer(0x31, (pPacket->ParaLength + 8), data))		SendOCAckPack(pPacket->flag);
@@ -1323,16 +1336,17 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			}
 
 			data[3] = (pPacket->ParaLength - 1); 
-			data[4] = (pPacket->Addr) & 0xFF;		
-			data[5] = (pPacket->Addr >> 8) & 0xFF;	
-			data[6] = (pPacket->Addr >> 16) & 0xFF;
-			data[7] = (pPacket->Addr >> 24) & 0xFF;
+			data[4] = (pPacket->Addr >> 16) & 0xFF;	 
+			data[5] = (pPacket->Addr >> 24) & 0xFF;
+			data[6] = (pPacket->Addr) & 0xFF;
+			data[7] = (pPacket->Addr >> 8) & 0xFF;
+
 			DP_Read_Pointer(0x31, 8, data);
 
-			delay_m(1);
+			delay_m(2);
 			DPM7K_Read_Fun(0x33, 0xFA, pPacket->ParaLength);
 
-			SendOCRDPack(read_table, pPacket->ParaLength);
+			SendOCRDPack(read_table, pPacket->ParaLength); 
 		}
 		else
 		{
@@ -1352,6 +1366,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			else if(!strcmp( pPacket->FunName , "CIRCLE7_INIT" )) 		CIRCLE7_INIT();
 			SendOCAckPack(pPacket->flag);
 		}
+
 	}
 	else if(pHeader->PacketType == E_OC_VI_PACKET) //f_OC_VI_CHK->(ALL, 1, Mode, Type); 
 	{ 	
@@ -1362,9 +1377,9 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		
 		if(pPacket->Mode == 0) 		Current_measure_Type = 3; // Single
 		else if(pPacket->Mode == 1)	Current_measure_Type = 4; // Continue
-		
-		AD_measure_SINGLE(8, pPacket->Type);
-		//delay_m(2);
+
+		//AD_measure_SINGLE(8, pPacket->Type);
+		X4022_TI_SYNC_VI(8, pPacket->Type);
 		sendSingeVIPack();
 	}
 	else if(pHeader->PacketType == E_DUAL_BOX_PACKET)
@@ -1512,7 +1527,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			DP_Write(0xF8, 2, (pPacket->CIRCLE_Y4 & 0xFF), ((pPacket->CIRCLE_Y4 & 0xFF00) >> 8));				 //spi.write 0xF8	y4	  # Y4
 			DP_Write(0xF9, 2, (pPacket->CIRCLE_W & 0xFF), ((pPacket->CIRCLE_W & 0xFF00) >> 8)); 				  //spi.write 0xF9	 w	   # W
 
-			if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB)
+			if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == X4022)
 			{
 				DP_Write(0xE7, 2, 0x00, 0x00); // h	 
 			}
@@ -1728,11 +1743,133 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 	   	}
 		SendAckPack(1);
 	}
+	else if(pHeader->PacketType == E_STRIPE_BOX_PTN_PACKET)
+	{ 
+		unsigned char type;
+		unsigned char solid_pattern = 0;
+		unsigned int box_rgb[3];
+		unsigned int bg_rgb[3];
+		unsigned int first_color[3];
+		unsigned int second_color[3];
+		unsigned int x[2];
+		unsigned int y[2];
+		
+		GlobalSetting1.DPM7K_Init_Flag = 1;
+		lpOC_STRIPE_BOX_PACKET pPacket = (lpOC_STRIPE_BOX_PACKET)pBuff;
+	
+		printf("pPacket->FunName = %s \r\n", pPacket->FunName);
+
+		if(strcmp(pPacket->FunName, "image.stripe.box") == 0)
+	    {
+			if(pPacket->BOX_RGB[0] >= 0 && pPacket->BOX_RGB[0] <= 1023 ||
+				pPacket->BOX_RGB[1] >= 0 && pPacket->BOX_RGB[1] <= 1023 ||
+				pPacket->BOX_RGB[2] >= 0 && pPacket->BOX_RGB[2] <= 1023)		
+			{
+				box_rgb[0] = pPacket->BOX_RGB[0]; //* 4;	
+				box_rgb[1] = pPacket->BOX_RGB[1]; //* 4;
+				box_rgb[2] = pPacket->BOX_RGB[2]; //* 4;
+
+				bg_rgb[0] = pPacket->BG_RGB[0]; //* 4;	
+				bg_rgb[1] = pPacket->BG_RGB[1]; //* 4;
+				bg_rgb[2] = pPacket->BG_RGB[2]; //* 4;
+			
+				DP_Write(0xE2, 2, (box_rgb[2]>>2), (((box_rgb[1]<<6) & 0xFF00) >> 8));   		//spi.write 0xE2	 ((box_g<<6) & 0xFF00 | (box_b>>2) )                   
+				DP_Write(0xE3, 2, (box_rgb[0]>>2), 0x00);                                            		//spi.write 0xE3	 (box_r>>2));            
+				DP_Write(0xD0, 2, ((box_rgb[2] & 0x03)<<4), (((box_rgb[0] & 0x03)<<4) | (box_rgb[1] & 0x03)));   //spi.write 0xD0	 ((box_r&0x3)<<12) | ((box_g&0x3)<<8) | ((box_b&0x3)<<4) );
+
+				DP_Write(0xFA, 2, (box_rgb[2]>>2), (((box_rgb[1]<<6) & 0xFF00) >> 8));   		//spi.write 0xFA	 ((box_g << 6) & 0xFF00) | (box_b >> 2)		
+				DP_Write(0xFB, 2, (box_rgb[0]>>2), 0x00);								  					//spi.write 0xFB	 (box_r >> 2)
+				DP_Write(0xD2, 2, ((box_rgb[2] & 0x03)<<4), (((box_rgb[0] & 0x03)<<4) | (box_rgb[1] & 0x03)));  //spi.write 0xD2	 ((box_r & 0x3) << 12) | ((box_g & 0x3) << 8) | ((box_b & 0x3) << 4)
+
+				DP_Write(0xFC, 2, (bg_rgb[2]>>2), (((bg_rgb[1]<<6) & 0xFF00) >> 8));	  //spi.write 0xFC	 	 ((bg_g << 6) & 0xFF00) | (bg_b >> 2)
+				DP_Write(0xFD, 2, (bg_rgb[0]>>2), 0x00);									  				//spi.write 0xFD	 (bg_ r >> 2)	
+				DP_Write(0xD3, 2, ((bg_rgb[2] & 0x03)<<4), (((bg_rgb[0] & 0x03)<<4) | (bg_rgb[1] & 0x03)));  //spi.write 0xD3	 ((bg_r & 0x3) << 12) | ((bg_g & 0x3) << 8) | ((bg_b & 0x3) << 4)		
+				
+				DP_Write(0xF6, 2, (pPacket->POS_BOX_LEFT_TOP[0] & 0xFF), ((pPacket->POS_BOX_LEFT_TOP[0] & 0xFF00) >> 8)); 				 //spi.write 0xF6 box_x1 //# BOX1 start_x: 200
+				DP_Write(0xF7, 2, (pPacket->POS_BOX_LEFT_TOP[1] & 0xFF), ((pPacket->POS_BOX_LEFT_TOP[1] & 0xFF00) >> 8)); 				 //spi.write 0xF7 box_y1 //# BOX1 end_x: 1
+				DP_Write(0xF8, 2, (pPacket->POS_BOX_RIGHT_BOT[0] & 0xFF), ((pPacket->POS_BOX_RIGHT_BOT[0] & 0xFF00) >> 8)); 				 //spi.write 0xF8 box_x2 //# BOX1 start_y : 880
+				DP_Write(0xF9, 2, (pPacket->POS_BOX_RIGHT_BOT[1] & 0xFF), ((pPacket->POS_BOX_RIGHT_BOT[1] & 0xFF00) >> 8)); 				 //spi.write 0xF9 box_y2 //# BOX1 end_y : 200
+
+				DP_Write(0xE7, 2, 0x01, 0x00);	//spi.write 0xE7	 0x0001 # 0x0001  when hh / 0x0000 when vv		
+				DP_Write(0xE0, 2, 0x01, 0x00); 
+				DP_Write(0xE1, 2, 0x53, 0x00);	 //	spi.write 0xE1 0x0053 
+				DP_Write(0x90, 2, 0x00, 0x00);		//spi.write 0x90 0x0000
+
+				solid_pattern = 1;
+			}
+			else if(pPacket->BOX_RGB[0] >= 10000 && pPacket->BOX_RGB[0] <= 11023 ||
+					pPacket->BOX_RGB[1] >= 10000 && pPacket->BOX_RGB[1] <= 11023 ||
+					pPacket->BOX_RGB[2] >= 10000 && pPacket->BOX_RGB[2] <= 11023)
+			{
+				//Vertical Stripe Box
+				DP_Write(0x31, 7, 0x00, 0x38, 0x01, 0x00, 0, pPacket->BG_RGB[0], pPacket->BG_RGB[1]);
+
+				//odd
+				first_color[0] = ((pPacket->BOX_RGB[0] % 10000) & 0x3FF); //* 4;
+				first_color[1] = ((pPacket->BOX_RGB[1] % 10000) & 0x3FF); //* 4;
+				first_color[2] = ((pPacket->BOX_RGB[2] % 10000) & 0x3FF); //* 4;
+			}
+			else if(pPacket->BOX_RGB[0] >= 20000 && pPacket->BOX_RGB[0] <= 21023 ||
+					pPacket->BOX_RGB[1] >= 20000 && pPacket->BOX_RGB[1] <= 21023 ||
+					pPacket->BOX_RGB[2] >= 20000 && pPacket->BOX_RGB[2] <= 21023)
+			{
+				//Horizontal Stripe Box
+				DP_Write(0x31, 7, 0x00, 0x38, 0x01, 0x00, 1, pPacket->BG_RGB[0], pPacket->BG_RGB[1]);
+
+				//odd
+				first_color[0] = ((pPacket->BOX_RGB[0] % 20000) & 0x3FF); //* 4;
+				first_color[1] = ((pPacket->BOX_RGB[1] % 20000) & 0x3FF); //* 4;
+				first_color[2] = ((pPacket->BOX_RGB[2] % 20000) & 0x3FF); //* 4;
+			}
+		
+			if(!solid_pattern)
+			{
+				//even Black Fixed
+				second_color[0] = 0; 
+				second_color[1] = 0;
+				second_color[2] = 0;
+
+				//Background Black Fixed
+				bg_rgb[0] = 0;
+				bg_rgb[1] = 0;
+				bg_rgb[2] = 0;
+
+				//Position
+				x[0] = 0; //pPacket->POS_BOX_LEFT_TOP[0];
+				y[0] = pPacket->POS_BOX_RIGHT_BOT[0];
+
+				x[1] = pPacket->POS_BOX_LEFT_TOP[1];
+				y[1] = pPacket->POS_BOX_RIGHT_BOT[1];
+			
+				DP_Write(0xE2, 2, (first_color[2] >> 2), (((first_color[1] << 6) & 0xFF00) >> 8));		// spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )
+				DP_Write(0xE3, 2, (first_color[0] >> 2), 0x00);		// spi.write 0xE3   (r0>>2));	
+				DP_Write(0xD0, 2, ((first_color[2] & 0x03) << 4), (((first_color[0] & 0x03) << 4) | (first_color[1] & 0x03)));		// spi.write 0xD0   ((r0&0x3)<<12) | ((g0&0x3)<<8) | ((b0&0x3)<<4) );
+
+				DP_Write(0xF6, 2, (second_color[2] >> 2), (((second_color[1] << 6) & 0xFF00) >> 8));			// spi.write 0xF6   ((g1 << 6) & 0xFF00) | (b1 >> 2)
+				DP_Write(0xF7, 2, (second_color[0] >> 2), 0x00);		// spi.write 0xF7   ( r1 >> 2)
+				DP_Write(0xD1, 2, ((second_color[2] & 0x03) << 4), (((second_color[0] & 0x03) << 4) | (second_color[1] & 0x03)));	// spi.write 0xD1   ((r1 & 0x3) << 12) | ((g1 & 0x3) << 8) | ((b1 & 0x3) << 4)
+		
+				DP_Write(0xFA, 2, (bg_rgb[2] >> 2), (((bg_rgb[1] << 6) & 0xFF00) >> 8));		// spi.write 0xFA   ((bg_g << 6) & 0xFF00) | (bg_b >> 2)
+				DP_Write(0xFB, 2, (bg_rgb[0] >> 2), 0x00);		// spi.write 0xFB   (bg_r >> 2)
+				DP_Write(0xD2, 2, ((bg_rgb[2] & 0x03) << 4), (((bg_rgb[0] & 0x03) << 4) | (bg_rgb[1] & 0x03)));		// spi.write 0xD2   ((bg_r & 0x3) << 12) | ((bg_g & 0x3) << 8) | ((bg_b & 0x3) << 4)
+
+				DP_Write(0xF2, 2, (x[0] & 0xFF), ((x[0] & 0xFF00) >> 8));		// spi.write 0xF2 0x00C8, # BOX1 start_x: 200
+				DP_Write(0xF3, 2, (y[0] & 0xFF), ((y[0] & 0xFF00) >> 8));		// spi.write 0xF3 0x0001, # BOX1 end_x: 1
+				DP_Write(0xF4, 2, (x[1] & 0xFF), ((x[1] & 0xFF00) >> 8)); 		// spi.write 0xF4 0x0370, # BOX1 start_y : 880
+				DP_Write(0xF5, 2, (y[1] & 0xFF), ((y[1] & 0xFF00) >> 8)); 		// spi.write 0xF5 0x00C8, # BOX1 end_y : 200
+
+				DP_Write(0xE1, 2, 0x4A, 0x00);		// spi.write 0xE1 0x004A, # Type49 (RGB)	
+				
+				DP_Write(0x90, 2, 0x00, 0x00);		//spi.write 0x90 0x0000
+			}
+	   	}
+		SendAckPack(1);
+	}
 	else if(pHeader->PacketType == E_VER_PACKET)
 	{
 		VersionSend();	
 	}
-}
+} 
 
 void SendAckPack(char cFlag)
 {
@@ -1906,7 +2043,10 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,6,25,0};
+	unsigned char appVersioin[4] = {26,7,20,0};
+	//unsigned char appVersioin[4] = {26,7,17,0};
+	//unsigned char appVersioin[4] = {26,7,7,0};
+	//unsigned char appVersioin[4] = {26,7,1,0};
 	//unsigned char appVersioin[4] = {26,6,8,0};
 	//unsigned char appVersioin[4] = {26,6,4,0};
 	//unsigned char appVersioin[4] = {26,6,1,0};
@@ -2009,6 +2149,46 @@ void D99X_sendLimitVIPack(void)
 
 	TCPIP_TCP_ArrayPut(appData.socket, szBuff, sizeof(szBuff)); // response 
 }
+
+void sendX4022VIPack(void)
+{
+	WORD rtnVa;
+	BYTE  szBuff[sizeof(X4022_VIPACKET)];
+	lpX4022_VIPACKET pVIPacket = (lpX4022_VIPACKET) szBuff;
+
+	//memset(szBuff, 0, sizeof(szBuff));
+
+	pVIPacket->PacketType = E_VI_X4022VIPACKET;
+	pVIPacket->Dataleng = sizeof(X4022_VIPACKET);
+	pVIPacket->VBAT_V   = VI_Value[0]; 
+	pVIPacket->VBAT_I   = VI_Value[1];
+	pVIPacket->PP1VX_V  = VI_Value[2];
+	pVIPacket->PP1VX_I  = VI_Value[3];
+	pVIPacket->PP1V2_V  = VI_Value[4];	
+	pVIPacket->PP1V2_I  = VI_Value[5];
+	pVIPacket->PP1V24_V = VI_Value[6];	
+	pVIPacket->PP1V24_I = VI_Value[7];	
+	pVIPacket->VSSEL_V  = VI_Value[8]; 
+	pVIPacket->VSSEL_I  = VI_Value[9];
+	pVIPacket->VDDEL_V = VI_Value[10];  // AB_DISPLAY_VDDEL_I_MEAS_P 	// mCH = 5
+	pVIPacket->VDDEL_I = VI_Value[11];  
+	pVIPacket->AVDDH1_V = VI_Value[12]; // AB_DISPLAY_AVDDH1_I_MEAS_P	// mCH = 6
+	pVIPacket->AVDDH1_I = VI_Value[13];    
+	pVIPacket->AVDDH2_V = VI_Value[14]; // AB_DISPLAY_AVDDH2_I_MEAS_P	// mCH = 7
+	pVIPacket->AVDDH2_I = VI_Value[15];       
+	pVIPacket->VGL1_V = VI_Value[16];   // AB_DISPLAY_VGL1_I_MEAS_P	// mCH = 8
+	pVIPacket->VGL1_I = VI_Value[17];  
+	pVIPacket->VGL2_V = VI_Value[18];   // AB_DISPLAY_VGL2_I_MEAS_P	// mCH = 9
+	pVIPacket->VGL2_I = VI_Value[19];  
+	pVIPacket->VGL3_V = VI_Value[20];   // AB_DISPLAY_VGL3_I_MEAS_P	// mCH = 10
+	pVIPacket->VGL3_I = VI_Value[21];     
+	pVIPacket->VGH1_V = VI_Value[22];   // AB_DISPLAY_VGH1_I_MEAS_P	// mCH = 11
+	pVIPacket->VGH1_I = VI_Value[23];
+	pVIPacket->VGH2_V = VI_Value[24];   // AB_DISPLAY_VGH2_I_MEAS_P	// mCH = 12
+	pVIPacket->VGH2_I = VI_Value[25]; 	
+	TCPIP_TCP_ArrayPut(appData.socket, szBuff, sizeof(szBuff)); // response 
+}
+
 
 void sendSingeVIPack(void)
 {

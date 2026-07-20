@@ -14,8 +14,8 @@
 #define CHK_LEN      10
 #define GAMMA_LEN    57600
 
-#define D970_OB		970U
-#define D970_SB		9702U
+#define D970_OB		1
+#define X4022		2
 
 
 #define CH_POS_MAX   24
@@ -79,6 +79,9 @@ enum PACKET_TYPE{
 	E_CIRCLE6_PTN_PACKET = 105,
 	E_CIRCLE7_PTN_PACKET = 106,
 	E_IMAGE_FFR_PACKET = 107,
+	E_VI_X4022VIPACKET = 108,
+	E_STRIPE_BOX_PTN_PACKET = 109,
+	E_OC_SRAM_WR_PACKET = 110,
     E_OC_VI_PACKET = 199,
 	E_OC_TEMP_PACKET = 200,
 };
@@ -634,6 +637,21 @@ typedef struct _OC_IMAGE_FFR_PACKET_
 	int     FRAME_INTERVAL;		// frame interval
 	
 } _OC_IMAGE_FFR_PACKET_, *lp_OC_IMAGE_FFR_PACKET_;
+
+
+typedef struct _OC_STRIPE_BOX_PACKET_
+{
+	unsigned char	type;				
+	unsigned char	flag;
+	char			FunName[20];
+
+	int 	BOX_RGB[3]; 	  		
+	int     BG_RGB[3];				
+	int 	POS_BOX_LEFT_TOP[2];      	
+	int 	POS_BOX_RIGHT_BOT[2];    	
+	int		EVEN_ODD;
+	
+} OC_STRIPE_BOX_PACKET, *lpOC_STRIPE_BOX_PACKET;
 
 
 typedef struct {

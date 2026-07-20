@@ -247,6 +247,9 @@ void ADS8686_write_SPI_2Byte(unsigned char dev_num, unsigned short nRegData);
 extern int ADS8686_ADC_Scan_chkBusy(unsigned char dev_num);
 unsigned short ADS8686_ADC_Transmit(char devNum, unsigned short data);
 void ADS8686_Measure_D99X(unsigned char cnt);
+
+void ADS8686_Measure_X4022(unsigned char cnt, unsigned char mCH);
+
 void TI_VGLO_ConfigADC(void);
 unsigned short TI_VGLO_ADC_ET(unsigned char  dev_num, unsigned char ch);
 

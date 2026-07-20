@@ -357,7 +357,7 @@ void APP_Tasks ( void )
 			unsigned short wGetArrayCount = TCPIP_TCP_ArrayGet(appData.socket, vReadBuff + rxReceivedLen, readLen);
 			if(wGetArrayCount < 1)
 				break; // No actual data read → exit
-		
+			
 			rxReceivedLen += wGetArrayCount;
 		
 			// If this is the start of a new packet, determine its total expected length
@@ -369,6 +369,13 @@ void APP_Tasks ( void )
 					lpHEADER_PACKET pHeader = (lpHEADER_PACKET)vReadBuff;
 		
 					if(pHeader->PacketType == E_OC_FS_WR_PACKET)
+					{
+						B_TimeOut = 0;
+						// Data write packet → length = parameter length + header size
+						lpOC_FR_WE_PACKET pPacket = (lpOC_FR_WE_PACKET) vReadBuff;
+						rxExpectedLen = pPacket->ParaLength + 12;
+					}
+					else if(pHeader->PacketType == E_OC_SRAM_WR_PACKET)
 					{
 						B_TimeOut = 0;
 						// Data write packet → length = parameter length + header size
@@ -390,7 +397,11 @@ void APP_Tasks ( void )
 				lpHEADER_PACKET pHeader = (lpHEADER_PACKET)vReadBuff;
 				if(pHeader->PacketType == E_OC_FS_WR_PACKET)
 				{
-					OC_DATA_Write(vReadBuff, rxExpectedLen); // Handle data write
+					OC_FLASH_DATA_Write(vReadBuff, rxExpectedLen); // Handle data write
+				}
+				else if(pHeader->PacketType == E_OC_SRAM_WR_PACKET)
+				{
+					OC_SRAM_DATA_Write(vReadBuff, rxExpectedLen); // Handle data write
 				}
 				else
 				{

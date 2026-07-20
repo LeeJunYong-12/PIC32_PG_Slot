@@ -301,6 +301,10 @@ typedef signed long             LONG;                           /* 32-bit signed
 #define M_GPIO8_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_2)
 #define M_GPIO8_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_2)
 
+#define VSSEL_EN_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_2) // E2 // NC
+#define VSSEL_EN_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_2)
+#define VSSEL_EN_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_2)
+
 #define PP12V0_5V0_UTIL_EN_OUTPUT           SYS_PORTS_PinDirectionSelect (PORTS_ID_0, SYS_PORTS_DIRECTION_OUTPUT, PORT_CHANNEL_E, PORTS_BIT_POS_2) // E2 // NC
 #define PP12V0_5V0_UTIL_EN_HIGH             SYS_PORTS_PinSet(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_2)
 #define PP12V0_5V0_UTIL_EN_LOW              SYS_PORTS_PinClear(PORTS_ID_0, PORT_CHANNEL_E, PORTS_BIT_POS_2)
@@ -660,6 +664,7 @@ typedef struct {
 	unsigned int	gm_MODEL_NAME;
 	unsigned int	gm_MODEL_TYPE;
 	unsigned int	gm_BRIDGE_TYPE;
+	unsigned int	gm_TEMP_CHANNEL;
 
 	unsigned int  	gm_POCB_DATA;
 	unsigned int  	gm_POCB_DATA_SEND;

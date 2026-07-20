@@ -1256,7 +1256,188 @@ unsigned char D970_EEP_QRCode_Read(unsigned char *Result)
 	return ReadError;
 }
 
-unsigned char D970_SB_EEP_QRCode_Read(unsigned char *Result)
+unsigned char X4022_QR_ERASE(void)
+{
+	unsigned char ERROR_FLAG = 0;	//ok : 0, ng : 1
+
+    printf("\n\rSunbeam D-IC QR ERASE\n\r");
+	//##Flash Init Access
+	//power.on vpp
+	//aux.write.sb 0xA0 0x0000 0x75 			#PWD1 UNLOCK
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xA0, 0x00, 0x00, 0x00, 0x75);
+
+	//aux.write.sb 0xF1 0x0000 0xF1 0xA2 		#PWD2 UNLOCK
+    DP_Write(0x31, 10, 0x00, 0x20, 0x10, 0x02, 0xF1, 0x00, 0x00, 0x00, 0xF1, 0xA2);
+
+	//aux.write.sb 0x6F 0x0000 0xFF 0x80 		#Set_MEM_Sel_to_FlashBuffer
+    DP_Write(0x31, 10, 0x00, 0x20, 0x10, 0x02, 0x6F, 0x00, 0x00, 0x00, 0xFF, 0x80);
+
+	//aux.write.sb 0xC1 0x0000 0x06 0x00 0x00 0x00 0x00 0x00 0x00 0x50 0x00  	#Enable FlashWrite
+    DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x09, 0xC1, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x00);
+
+	//aux.write.sb 0xC0 0x0000 0x01 								#Flash exe Inst
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xC0, 0x00, 0x00, 0x00, 0x01);
+
+	//aux.write.sb 0xC1 0x0000 0x01 0x00 0x02 0x00 0x00 0x00 0x00 0x58 0x00  	#Enable_statusreg_quad
+    DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x09, 0xC1, 0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x58, 0x00);
+
+	//aux.write.sb 0xC0 0x0000 0x01 								#lash exe Inst
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xC0, 0x00, 0x00, 0x00, 0x01);
+
+	//delay 10 											#Write status register time, refer to flash datasheet
+    delay_m(10);
+	//aux.write.sb 0xC1 0x0000 0x06 0x00 0x00 0x00 0x00 0x00 0x00 0x50 0x00  	#Enable FlashWrite
+    DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x09, 0xC1, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x00);
+
+	//aux.write.sb 0xC0 0x0000 0x01 								#Flash exe Inst
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xC0, 0x00, 0x00, 0x00, 0x01);
+
+	//##Flash Sector Erase
+	//aux.write.sb 0xC1 0x0000 0x20 0x1F 0xFF 0x00 0x00 0x00 0x00 0x5C 0x00     #Sector erase
+    DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x09, 0xC1, 0x00, 0x00, 0x00, 0x20, 0x1F, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x5C, 0x00);
+
+	//aux.write.sb 0xC0 0x0000 0x01 								#Flash exe Inst
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xC0, 0x00, 0x00, 0x00, 0x01);
+
+	//delay 45  											#Sector erase time, refer to flash datasheet
+    delay_m(45);
+	//##Check Status _ Flash erase
+	//aux.write.sb 0xC1 0x0000 0x05 0x00 0x00 0x00 0x00 0x00 0x00 0x50 0x01     #Check status
+    DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x09, 0xC1, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x01);
+
+	//aux.write.sb 0xC0 0x0000 0x01 								#Flash exe Inst
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xC0, 0x00, 0x00, 0x00, 0x01);
+
+	//byte[] read_2E00h = new byte[] { 0x02 };
+	//int readCount = 0;
+	//while (read_2E00h[0] != 0x00)
+	//{
+	//if (readCount == 5) throw new Exception("Flash Erase Fail!");
+	//read_2E00h = ReadData_SB(0x2E, 0x00, 1);
+	//readCount++;
+	//hread.Sleep(200);
+	//}
+	//##Erase End
+
+	//ReadData_SB(0x2E, 0x00, 1);
+	DP_Write(0x31, 8, 0x00, 0x20, 0x11, 1, 0x2E, 0x00, 0x00, 0x00);	
+
+	delay_m(10);
+	
+	DPM7K_Read_Fun(0x33, 0xFA, 1);
+
+	if(read_table[0] == 0x00)		ERROR_FLAG = 0;	
+	else							ERROR_FLAG = 1;
+
+	printf("Erase Status : 0x%02X\r\n", read_table[0]); 
+	
+    return ERROR_FLAG;
+}
+
+unsigned char X4022_QR_WRITE(unsigned char *QR_Data)
+{
+	unsigned char addr = 0;
+	unsigned char ERROR_FLAG = 0;	//ok : 0, ng : 1
+
+	printf("\n\rSunbeam D-IC QR WRITE\n\r");
+
+	//##Flash Write Pre Setting
+	//dp.idle.enable  #Idle Pattern On
+    IDLE_Enable();
+
+	//aux.write.sb 0xA0 0x0000 0x75 		#PWD1 UNLOCK
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xA0, 0x00, 0x00, 0x00, 0x75);
+
+	//aux.write.sb 0xF1 0x0000 0xF1 0xA2 	#PWD2 UNLOCK
+    DP_Write(0x31, 10, 0x00, 0x20, 0x10, 0x02, 0xF1, 0x00, 0x00, 0x00, 0xF1, 0xA2);
+
+	//aux.write.sb 0xD5 0x0000 0x00 			#Enable flash busy check function
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xD5, 0x00, 0x00, 0x00, 0x00);
+
+	//aux.write.sb 0x6F 0x0000 0xFF 0x80 		#Set_MEM_Sel_to_FlashBuffer
+    DP_Write(0x31, 10, 0x00, 0x20, 0x10, 0x02, 0x6F, 0x00, 0x00, 0x00, 0xFF, 0x80);
+
+	//aux.write.sb 0x58 0x0000 0x02 			#SDP_BUS_EN = 1
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0x58, 0x00, 0x00, 0x00, 0x02);
+
+	//aux.write.sb 0xC0 0x0000 0x02 			#Flash_PGM_EN = 1
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xC0, 0x00, 0x00, 0x00, 0x02);
+
+	//aux.write.sb 0xC1 0x0000 0x06 0x00 0x00 0x00 0x00 0x00 0x00 0x50 0x00 	#Enable_Flashwrite
+    DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x09, 0xC1, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x00);
+
+	//aux.write.sb 0xC0 0x0000 0x03 								#Flash exe inst & Flash_PGM enable
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xC0, 0x00, 0x00, 0x00, 0x03);
+
+	//aux.write.sb 0xC1 0x0000 0x01 0x00 0x02 0x00 0x00 0x00 0x00 0x58 0x00 	#Enable_statusreg_quad
+    DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x09, 0xC1, 0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x58, 0x00);
+
+	//aux.write.sb 0xC0 0x0000 0x03 								#Flash exe inst & Flash_PGM enable
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xC0, 0x00, 0x00, 0x00, 0x03);
+
+	//delay 10
+    delay_m(10);
+	//##Flash Write
+	//aux.write.sb 0xC1 0x0000 0x32 0x1F 0xFF 0x00 0x00 0x00 0xAF 0x5C 0x00  	##0x32 addr[0] addr[1] addr[2] size[0] size[1] size[2] 0x5C 0x00  Data size : 173 (BCR) + 2 (Checksum) = 175 -> 0xAF
+    DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x09, 0xC1, 0x00, 0x00, 0x00, 0x32, 0x1F, 0xFF, 0x00, 0x00, 0x00, 0xAF, 0x5C, 0x00);
+
+	//## Barcode info Data 173 byte - test value  
+	for (addr = 0; addr < 0xB0; addr += 0x20)
+	{
+		if(addr == 0xA0)
+		{
+			DP_Write(0x31, 21, 0x00, 0x20, 0x07, 0x1F, 0x6C, 0x04, 0x1F, 0x00, 
+			QR_Data[addr + 0], QR_Data[addr + 1], QR_Data[addr + 2], QR_Data[addr + 3], QR_Data[addr + 4], QR_Data[addr + 5], QR_Data[addr + 6], QR_Data[addr + 7], 
+			QR_Data[addr + 8], QR_Data[addr + 9], QR_Data[addr + 10], QR_Data[addr + 11], QR_Data[addr + 12]);
+		}
+		else
+		{				
+			DP_Write(0x31, 40, 0x00, 0x20, 0x07, 0x1F, 0x6C, 0x04, 0x1F, 0x00, 
+			QR_Data[addr + 0], QR_Data[addr + 1], QR_Data[addr + 2], QR_Data[addr + 3], QR_Data[addr + 4], QR_Data[addr + 5], QR_Data[addr + 6], QR_Data[addr + 7], 
+			QR_Data[addr + 8], QR_Data[addr + 9], QR_Data[addr + 10], QR_Data[addr + 11], QR_Data[addr + 12], QR_Data[addr + 13], QR_Data[addr + 14], QR_Data[addr + 15], 
+			QR_Data[addr + 16], QR_Data[addr + 17], QR_Data[addr + 18], QR_Data[addr + 19], QR_Data[addr + 20], QR_Data[addr + 21], QR_Data[addr + 22], QR_Data[addr + 23], 
+			QR_Data[addr + 24], QR_Data[addr + 25], QR_Data[addr + 26], QR_Data[addr + 27], QR_Data[addr + 28], QR_Data[addr + 29], QR_Data[addr + 30], QR_Data[addr + 31]);
+		}
+
+		delay_m(10);
+	}
+	//### Seq3 Program Start ###############################################################################  
+	//delay 10
+    delay_m(10);
+	
+	//dp.sdp.md.write 0xC0 0x04 0x00 0x00 0x03 #Execute Flash packet transmission
+    DP_Write(0x31, 9, 0x00, 0x20, 0x07, 0x00, 0xC0, 0x04, 0x00, 0x00, 0x03);
+
+	//##Check Status _ Flash Write
+	//byte[] Checksum = new byte[2];
+	//byte[] Checksum_Pass = new byte[1];
+	//aux.write.sb 0xC0 0x0000 0x00
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x01, 0xC0, 0x00, 0x00, 0x00, 0x00);
+
+	//Checksum = ReadData_SB(0xC1, 0x22, 2);        	#Load Calculated checksum
+	DP_Write(0x31, 8, 0x00, 0x20, 0x11, 2,	0xC1, 0x00, 0x22, 0x00);  
+	delay_m(10);
+	DPM7K_Read_Fun(0x33, 0xFA, 1);
+
+    printf("CheckSum Value : 0x%02X, 0x%02X\r\n", read_table[0], read_table[1]); 
+
+	//Checksum_Pass = ReadData_SB(0xC1, 0x1B, 1); 	#Checksum status, 0x00 : ok / 0x01 : fail
+	DP_Write(0x31, 8, 0x00, 0x20, 0x11, 1,	0xC1, 0x00, 0x1B, 0x00);  
+	delay_m(10);
+	DPM7K_Read_Fun(0x33, 0xFA, 1);
+	
+	if(read_table[0] == 0x00)		ERROR_FLAG = 0; 
+	else							ERROR_FLAG = 1;
+
+	delay_m(500);
+
+	//dp.idle.disable  #Idle Pattern Off
+    IDLE_Disable();
+
+	return ERROR_FLAG;
+}
+
+unsigned char X4022_EEP_QRCode_Read(unsigned char *Result)
 {
 	unsigned char index = 0;
 	//unsigned char Buff[255];
@@ -1269,48 +1450,45 @@ unsigned char D970_SB_EEP_QRCode_Read(unsigned char *Result)
     //power.on vpp  
 	
 	//aux.write 0x0451 0x81 			#256byte read enable
-	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0x51, 0x04, 0x00, 0x00, 0x81);
-
 	//#Flash Read Init
-	//## Seq1 Unlock ##  
 	//aux.write.sb 0xA0 0x0000 0x75        	#PWD1 UNLOCK
-	DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x00, 0x0A, 0x00, 0x00, 0x00, 0x75);  
-	  
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x00, 0xA0, 0x00, 0x00, 0x00, 0x75);
+
 	//aux.write.sb 0xF1 0x0000 0xF1 0xA2  	#PWD2 UNLOCK
-	DP_Write(0x31, 10, 0x00, 0x20, 0x10, 0x01, 0xF1, 0x00, 0x00, 0x00, 0xF1, 0xA2);
+    DP_Write(0x31, 10, 0x00, 0x20, 0x10, 0x01, 0xF1, 0x00, 0x00, 0x00, 0xF1, 0xA2);
 
 	//aux.write.sb 0x6F 0x0000 0xFF 0x80     #Set_MEM_Sel_to_FlashBuffer
-	DP_Write(0x31, 10, 0x00, 0x20, 0x10, 0x01, 0x6F, 0x00, 0x00, 0x00, 0xFF, 0x80);  
-  
-	
-	//## Seq2 flash load setting ##  
+    DP_Write(0x31, 10, 0x00, 0x20, 0x10, 0x01, 0x6F, 0x00, 0x00, 0x00, 0xFF, 0x80);
+
 	//aux.write.sb 0xC1 0x0000 0x06 0x00 0x00 0x00 0x00 0x00 0x00 0x50 0x00	#Enable FlashWrite
-	DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x08, 0xC1, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x00);  
-	  
-	//aux.write.sb 0xC0 0x0000 0x01								#Flash exe Inst
-	DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x00, 0xC0, 0x00, 0x00, 0x00, 0x01);  
+    DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x08, 0xC1, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x50, 0x00);
 
-	
+	//aux.write.sb 0xC0 0x0000 0x01								#Flash exe Inst
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x00, 0xC0, 0x00, 0x00, 0x00, 0x01);
+
 	//aux.write.sb 0xC1 0x0000 0x01 0x00 0x02 0x00 0x00 0x00 0x00 0x58 0x00     #Enable_statusreg_quad
-	DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x08, 0xC1, 0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x58, 0x00);  
-	  
+    DP_Write(0x31, 17, 0x00, 0x20, 0x10, 0x08, 0xC1, 0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x58, 0x00);
+
 	//aux.write.sb 0xC0 0x0000 0x01								#Flash exe Inst
-	DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x00, 0xC0, 0x00, 0x00, 0x00, 0x01); 
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x00, 0xC0, 0x00, 0x00, 0x00, 0x01);
 
-	delay_m(20);
-
+	//delay 10
+    delay_m(10);
 	//#Flash Read Setting _ ADDR & Length
 	//aux.write.sb 0xC1 0x0000 0x6B 0x1F 0xFF 0x00 0x00 0x00 0x5C 0xAD            #1FF000 173byte read
-	DP_Write(0x31, 16, 0x00, 0x20, 0x10, 0x07, 0xC1, 0x00, 0x00, 0x00, 0x6B, 0x1F, 0xFF, 0x00, 0x00, 0x00, 0x5C, 173);  
-	  
+	//Address changed 0x1F 0xFF 0x00 -> 0x1F 0xF0 0x00
+    DP_Write(0x31, 16, 0x00, 0x20, 0x10, 0x07, 0xC1, 0x00, 0x00, 0x00, 0x6B, 0x1F, 0xF0, 0x00, 0x00, 0x00, 0x5C, 0xAD);
+
 	//aux.write.sb 0xC0 0x0000 0x01								#Flash exe Inst
-	DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x00, 0xC0, 0x00, 0x00, 0x00, 0x01);  
-  
-	//## Seq3 read flash data ##  
+    DP_Write(0x31, 9, 0x00, 0x20, 0x10, 0x00, 0xC0, 0x00, 0x00, 0x00, 0x01);
+
 	//#Flash Read by aux
 	//byte[] Read_2E = ReadData_DP_SB256(0x2E, 0, 173, 0);
-	DP_Write(0x31, 8, 0x00, 0x20, 0x13, (173 - 1), 0x00, 0x2E, 0x00, 0x00);	  
-	delay_m(10);
+	
+	//aux.read.sb256 0x2E 0x0000 0xAD #173
+    DP_Write(0x31, 8, 0x00, 0x20, 0x13, 0xAC, 0x2E, 0x00, 0x00, 0x00);
+	delay_m(300);
+	
 	DPM7K_Read_Fun(0x33, 0xFA, 173);
 
 	//printf("************ addr : 0x%02X ************\n\r", addr); 
@@ -2125,10 +2303,11 @@ void FLASH_Write_Ack(void)
 }
 
 
-char OC_DATA_Write(unsigned char* pBuff, unsigned int nSize)
+char OC_FLASH_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 {
-	unsigned int i = 0;
-	unsigned int j = 0;
+	unsigned int line = 0;
+	unsigned int byte = 0;
+	unsigned int retryCount = 0;
 	
 	lpOC_FR_WE_PACKET pPacket = (lpOC_FR_WE_PACKET) pBuff;
 
@@ -2150,6 +2329,7 @@ char OC_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 		DPM7K_SPI_CLK_LOW; //SPI_CLK_Init 	
 		DPM7K_SPI_CS_LOW; //CS_Enable		
 		//delay_u(5);
+		
 		Write_Command_SPI(0x31);
 		Write_Data_SPI(0x00); //dp.sdp.md.write CMD ID0
 		Write_Data_SPI(0x20); //dp.sdp.md.write CMD ID1
@@ -2163,125 +2343,59 @@ char OC_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 			Write_Data_SPI(0x1F); //(pPacket->Addr >> 8) & 0xFF);
 			Write_Data_SPI(0x00); //(pPacket->Addr) & 0xFF);
 		}
-		else if(PocbSetting.gm_MODEL_NAME == D970_SB)
+		else if(PocbSetting.gm_MODEL_NAME == X4022)
 		{
-			if(pPacket->mode == 0) //LUT Data Write to SRAM
-			{
-				Write_Data_SPI(0x6C); //HB0, 6Ch Fixed 
-				Write_Data_SPI(0x04); //HB1, 04h Fixed
-				Write_Data_SPI(0x1F); //HB2, Payload Length(N-1)
-				Write_Data_SPI(0x00); //HB3, 00h Fixed
-			}
-			else if(pPacket->mode == 1) //LUT Data Write to Page Buffer
-			{
-				Write_Data_SPI(0x2C); //HB0, 2Ch(Memory Write Start)
-				Write_Data_SPI(0x04); //HB1, 04h Fixed
-				Write_Data_SPI(0x1F); //HB2, Payload Length(N-1)
-				Write_Data_SPI(0x00); //HB3, 00h Fixed
-			}
+			//LUT Data Write to Page Buffer
+			Write_Data_SPI(0x6C); //HB0, 6Ch Fixed 
+			Write_Data_SPI(0x04); //HB1, 04h Fixed
+			Write_Data_SPI(pPacket->ParaLength - 1); //HB2, Payload Length(N-1)
+			Write_Data_SPI(0x00); //HB3, 00h Fixed
 		}
 
-		for(j = 0 ; j < pPacket->ParaLength ; j++)
+		for(byte = 0; byte < pPacket->ParaLength; byte++)
 		{
-			Write_Data_SPI(pBuff[Data_Header + j]);
+			Write_Data_SPI(pBuff[Data_Header + byte]);
 		}
-		for(j=pPacket->ParaLength; j<32; j++)	Write_Data_SPI(0x00);	
+		
+		for(byte = pPacket->ParaLength; byte < 32; byte++)	Write_Data_SPI(0x00);	
 		//delay_u(5);
 		DPM7K_SPI_CS_HIGH;	 	//CS_Disable 	
 
 		FLASH_Write_Ack();
 
+		//Execute Flash packet transmission
+		DP_Write(0x31, 9, 0x00, 0x20, 0x07, 0x00, 0xC0, 0x04, 0x00, 0x00, 0x03);
+		
+		while (retryCount < 10)
+	    {
+	    	DP_Write(0x31, 8, 0x00, 0x20, 0x11, 0x00, 0xC0, 0x00, 0x1C, 0x00);
+	        DPM7K_Read_Fun(0x33, 0xFA, 1);
+
+	        if (read_table[0] == 0)
+			{
+				break;		
+			}		   
+	           
+	        retryCount++;					  
+	    }
+
+		retryCount = 0;
 	}
 	else
 	{
 		//////////////////////////////////////////////////////////////
-		// First Line Transmission
+		// Line Transmission
 		//////////////////////////////////////////////////////////////
-		DPM7K_SPI_CLK_LOW; //SPI_CLK_Init 	
-		DPM7K_SPI_CS_LOW; //CS_Enable			
-		//delay_u(5);
-		Write_Command_SPI(0x31);
-		Write_Data_SPI(0x00); //dp.sdp.md.write CMD ID0
-		Write_Data_SPI(0x20); //dp.sdp.md.write CMD ID1
-		Write_Data_SPI(0x07); //dp.sdp.md.write CMD ID2
-		Write_Data_SPI(0x1F); //dp.sdp.md.write CMD ID3, Length 32Byte 
-		
-		if(PocbSetting.gm_MODEL_NAME == D970_OB)
-		{
-			Write_Data_SPI(0x00); //(pPacket->Addr >> 24) & 0xFF);
-			Write_Data_SPI(0x2C); //(pPacket->Addr >> 16) & 0xFF);
-			Write_Data_SPI(0x1F); //(pPacket->Addr >> 8) & 0xFF);
-			Write_Data_SPI(0x00); //(pPacket->Addr) & 0xFF);
-		}
-		else if(PocbSetting.gm_MODEL_NAME == D970_SB)
-		{			
-			if(pPacket->mode == 0) //LUT Data Write to Page Buffer
-			{
-				Write_Data_SPI(0x6C); //HB0, 6Ch Fixed
-				Write_Data_SPI(0x04); //HB1, 04h Fixed
-				Write_Data_SPI(0x1F); //HB2, Payload Length(N-1)
-				Write_Data_SPI(0x00); //HB3, 00h Fixed
-			}
-			else if(pPacket->mode == 1) //LUT Data Write to SRAM
-			{
-				Write_Data_SPI(0x2C); //HB0, 2Ch(Memory Write Start)
-				Write_Data_SPI(0x04); //HB1, 04h Fixed
-				Write_Data_SPI(0x1F); //HB2, Payload Length(N-1)
-				Write_Data_SPI(0x00); //HB3, 00h Fixed
-			}
-		}
-
-		for(j = 0 ; j < 32 ; j++)
-		{
-			Write_Data_SPI(pBuff[Data_Header + j]);
-		}
-		//delay_u(5);
-		//printf("0x%02X, 0x%02X, 0x%02X, 0x%02X\r\n", pBuff[12], pBuff[13], pBuff[14], pBuff[15]);
-		DPM7K_SPI_CS_HIGH; //CS_Disable 	
-
-		FLASH_Write_Ack();
-
-		//////////////////////////////////////////////////////////////
-		// Other Line Transmission
-		//////////////////////////////////////////////////////////////
-		etc = pPacket->ParaLength%32;
-		count = pPacket->ParaLength/32;
+		etc = pPacket->ParaLength % 32;
+		count = pPacket->ParaLength / 32;
 		printf("etc : %d,count : %d\r\n", etc,count);
 		
-		for(i = 2 ; i < count + 1 ; i++) 
+		for(line = 1; line < count + 1; line++) 
 		{	
-			if(PocbSetting.gm_MODEL_NAME == D970_SB)
-			{
-				if(pPacket->mode == 0) //LUT Data Write to Page Buffer
-				{
-					if((i % 9) == 0) //After Transmission of (8*n)th Line(256Byte) is Completed 
-					{
-						DPM7K_SPI_CLK_LOW; //SPI_CLK_Init 	
-						DPM7K_SPI_CS_LOW; //CS_Enable
-						//delay_u(5);
-						Write_Command_SPI(0x31);
-						Write_Data_SPI(0x00); //dp.sdp.md.write CMD ID0
-						Write_Data_SPI(0x20); //dp.sdp.md.write CMD ID1
-						Write_Data_SPI(0x07); //dp.sdp.md.write CMD ID2
-						Write_Data_SPI(0x1F); //dp.sdp.md.write CMD ID3, Length 32Byte 
-			
-						Write_Data_SPI(0xC0); //HB0, C0h(256Byte Transmission Completed)
-						Write_Data_SPI(0x04); //HB1, 04h Fixed
-						Write_Data_SPI(0x00); //HB2, 00h Fixed
-						Write_Data_SPI(0x00); //HB3, 00h Fixed
-
-						Write_Data_SPI(0x03);
-
-						DPM7K_SPI_CS_HIGH; //CS_Disable
-				
-						FLASH_Write_Ack();
-					}
-				}
-			}
-
 			DPM7K_SPI_CLK_LOW; //SPI_CLK_Init 	
 			DPM7K_SPI_CS_LOW; //CS_Enable
 			//delay_u(5);
+			
 			Write_Command_SPI(0x31);
 			Write_Data_SPI(0x00); //dp.sdp.md.write CMD ID0
 			Write_Data_SPI(0x20); //dp.sdp.md.write CMD ID1
@@ -2295,27 +2409,200 @@ char OC_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 				Write_Data_SPI(0x1F); //(pPacket->Addr >> 8) & 0xFF);
 				Write_Data_SPI(0x00); //(pPacket->Addr) & 0xFF);
 			}
-			else if(PocbSetting.gm_MODEL_NAME == D970_SB)
+			else if(PocbSetting.gm_MODEL_NAME == X4022)
 			{
-				if(pPacket->mode == 0) //LUT Data Write to Page Buffer
-				{
-					Write_Data_SPI(0x6C); //HB0, 6Ch Fixed
-					Write_Data_SPI(0x04); //HB1, 04h Fixed
-					Write_Data_SPI(0x1F); //HB2, Payload Length(N-1)
-					Write_Data_SPI(0x00); //HB3, 00h Fixed
-				}
-				else if(pPacket->mode == 1) //LUT Data Write to SRAM
-				{
-					Write_Data_SPI(0x3C); //HB0, 3Ch(Memory Write Continue)
-					Write_Data_SPI(0x04); //HB1, 04h Fixed
-					Write_Data_SPI(0x1F); //HB2, Payload Length(N-1)
-					Write_Data_SPI(0x00); //HB3, 00h Fixed
-				}
+				//LUT Data Write to Page Buffer
+				Write_Data_SPI(0x6C); //HB0, 6Ch Fixed 
+				Write_Data_SPI(0x04); //HB1, 04h Fixed
+				Write_Data_SPI(0x1F); //HB2, Payload Length(N-1)
+				Write_Data_SPI(0x00); //HB3, 00h Fixed
 			}
 
-			for(j=0 ; j < 32 ; j++)
+			for(byte = 0; byte < 32; byte++)
 			{
-				Write_Data_SPI(pBuff[(32*(i-1)) + j + Data_Header]); 				
+				Write_Data_SPI(pBuff[Data_Header + (32 * (line - 1)) + byte]);
+			}
+			//delay_u(5);																		
+
+			DPM7K_SPI_CS_HIGH; //CS_Disable
+				
+			FLASH_Write_Ack();
+
+			if(PocbSetting.gm_MODEL_NAME == X4022)
+			{
+				//Execute Flash packet transmission
+				if((line % 8) == 0) //After Transmission of (8*n)th Line(256Byte) is Completed 
+				{
+					DP_Write(0x31, 9, 0x00, 0x20, 0x07, 0x00, 0xC0, 0x04, 0x00, 0x00, 0x03);
+		
+					while (retryCount < 10)
+				    {
+				    	DP_Write(0x31, 8, 0x00, 0x20, 0x11, 0x00, 0xC0, 0x00, 0x1C, 0x00);
+				        DPM7K_Read_Fun(0x33, 0xFA, 1);
+
+				        if (read_table[0] == 0)
+						{
+							break;		
+						}   
+				           
+				        retryCount++;					  
+				    }
+
+					retryCount = 0;
+				}
+			}
+		}
+		//printf("r: 0x%02X, 0x%02X, 0x%02X, 0x%02X\r\n", pBuff[(32*(count-1)) + 28 + Data_Header], pBuff[(32*(count-1)) + 29 + Data_Header], pBuff[(32*(count-1)) + 30 + Data_Header], pBuff[(32*(count-1)) + 31 + Data_Header]);
+
+		//////////////////////////////////////////////////////////////
+		// Incompleted line transmission
+		//////////////////////////////////////////////////////////////
+		if(etc != 0)
+		{
+			DPM7K_SPI_CLK_LOW; //SPI_CLK_Init 	
+			DPM7K_SPI_CS_LOW; //CS_Enable		
+			//delay_u(5);
+			
+			Write_Command_SPI(0x31);
+			Write_Data_SPI(0x00); //dp.sdp.md.write CMD ID0
+			Write_Data_SPI(0x20); //dp.sdp.md.write CMD ID1
+			Write_Data_SPI(0x07); //dp.sdp.md.write CMD ID2
+			Write_Data_SPI(0x1F); //dp.sdp.md.write CMD ID3, Length 32Byte 
+			
+			if(PocbSetting.gm_MODEL_NAME == D970_OB)
+			{
+				Write_Data_SPI(0x00); //(pPacket->Addr >> 24) & 0xFF);
+				Write_Data_SPI(0x2C); //(pPacket->Addr >> 16) & 0xFF);
+				Write_Data_SPI(0x1F); //(pPacket->Addr >> 8) & 0xFF);
+				Write_Data_SPI(0x00); //(pPacket->Addr) & 0xFF);
+			}
+			else if(PocbSetting.gm_MODEL_NAME == X4022)
+			{
+				Write_Data_SPI(0x6C); //HB0, 6Ch Fixed
+				Write_Data_SPI(0x04); //HB1, 04h Fixed
+				Write_Data_SPI(etc - 1); //HB2, Remaining Payload Length(N-1)
+				Write_Data_SPI(0x00); //HB3, 00h Fixed
+			}
+			
+			for(byte = 0; byte < etc; byte++)
+			{				
+				Write_Data_SPI(pBuff[Data_Header + (32 * count) + byte]);				
+			}
+			
+			for(byte = etc; byte < 32; byte++)	Write_Data_SPI(0x00); // Very important
+			//delay_u(5);
+			DPM7K_SPI_CS_HIGH; //CS_Disable
+	
+		    FLASH_Write_Ack();
+
+			//Execute Flash packet transmission
+			DP_Write(0x31, 9, 0x00, 0x20, 0x07, 0x00, 0xC0, 0x04, 0x00, 0x00, 0x03);
+		
+			while (retryCount < 10)
+		    {
+		    	DP_Write(0x31, 8, 0x00, 0x20, 0x11, 0x00, 0xC0, 0x00, 0x1C, 0x00);
+		        DPM7K_Read_Fun(0x33, 0xFA, 1);
+
+		        if (read_table[0] == 0)
+				{
+					break;		
+				}	   
+		           
+		        retryCount++;					  
+		    }
+
+			retryCount = 0;
+		}
+	}
+	//delay_m(10);
+
+	printf(" Data Send - Total_Length = %d \r\n",Total_Length);	
+	SendOCAckPack(0);
+	return 0;	
+}
+#endif
+
+char OC_SRAM_DATA_Write(unsigned char* pBuff, unsigned int nSize)
+{
+	unsigned int line = 0;
+	unsigned int byte = 0;
+	
+	lpOC_FR_WE_PACKET pPacket = (lpOC_FR_WE_PACKET) pBuff;
+
+	printf("\r\nPacketType : %d, pPacket->ParaLength = %d, pPacket->flag = %d, Addr : 0x%08X,  MODE = %d \r\n",  pPacket->PacketType, pPacket->ParaLength, pPacket->flag, pPacket->Addr, pPacket->mode);
+
+	if(pPacket->flag == 1)
+	{
+		Total_Length = 0;
+	}
+	Total_Length = Total_Length + pPacket->ParaLength;	
+
+    // SDP WRITE MODE
+	// NLA : 1584 byte , PUCC : 626,652 byte(60,160(235 * 32 * 8) * 10 + 25,052) , PUCT1 : 24,192 byte , PUCT3 : 46,080 byte 
+	unsigned int count = 0;
+	unsigned int etc = 0;
+
+	if(pPacket->ParaLength < 32)
+	{
+		DPM7K_SPI_CLK_LOW; //SPI_CLK_Init 	
+		DPM7K_SPI_CS_LOW; //CS_Enable		
+		//delay_u(5);
+		
+		Write_Command_SPI(0x31);
+		Write_Data_SPI(0x00); //dp.sdp.md.write CMD ID0
+		Write_Data_SPI(0x20); //dp.sdp.md.write CMD ID1
+		Write_Data_SPI(0x07); //dp.sdp.md.write CMD ID2
+		Write_Data_SPI(0x1F); //dp.sdp.md.write CMD ID3, Length 32Byte
+
+		//LUT Data Write to SRAM
+		Write_Data_SPI(0x2C); //HB0, 2Ch Fixed 
+		Write_Data_SPI(0x04); //HB1, 04h Fixed
+		Write_Data_SPI(pPacket->ParaLength - 1); //HB2, Payload Length(N-1)
+		Write_Data_SPI(0x00); //HB3, 00h Fixed
+		
+		for(byte = 0; byte < pPacket->ParaLength; byte++)
+		{
+			Write_Data_SPI(pBuff[Data_Header + byte]);
+		}
+		
+		for(byte = pPacket->ParaLength; byte < 32; byte++)	Write_Data_SPI(0x00);	
+		//delay_u(5);
+		DPM7K_SPI_CS_HIGH;	 	//CS_Disable 	
+
+		FLASH_Write_Ack();
+	}
+	else
+	{
+		//////////////////////////////////////////////////////////////
+		// Line Transmission
+		//////////////////////////////////////////////////////////////
+		etc = pPacket->ParaLength % 32;
+		count = pPacket->ParaLength / 32;
+		printf("etc : %d,count : %d\r\n", etc,count);
+		
+		for(line = 1; line < count + 1; line++) 
+		{	
+			DPM7K_SPI_CLK_LOW; //SPI_CLK_Init 	
+			DPM7K_SPI_CS_LOW; //CS_Enable
+			//delay_u(5);
+			
+			Write_Command_SPI(0x31);
+			Write_Data_SPI(0x00); //dp.sdp.md.write CMD ID0
+			Write_Data_SPI(0x20); //dp.sdp.md.write CMD ID1
+			Write_Data_SPI(0x07); //dp.sdp.md.write CMD ID2
+			Write_Data_SPI(0x1F); //dp.sdp.md.write CMD ID3, Length 32Byte
+
+			//LUT Data Write to SRAM
+			if(line == 1)	Write_Data_SPI(0x2C); //HB0, 2Ch Fixed
+			else			Write_Data_SPI(0x3C); //HB0, 3Ch Fixed
+			
+			Write_Data_SPI(0x04); //HB1, 04h Fixed
+			Write_Data_SPI(0x1F); //HB2, Payload Length(N-1)
+			Write_Data_SPI(0x00); //HB3, 00h Fixed
+			
+			for(byte = 0; byte < 32; byte++)
+			{
+				Write_Data_SPI(pBuff[Data_Header + (32 * (line - 1)) + byte]);
 			}
 			//delay_u(5);																		
 
@@ -2326,94 +2613,44 @@ char OC_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 		//printf("r: 0x%02X, 0x%02X, 0x%02X, 0x%02X\r\n", pBuff[(32*(count-1)) + 28 + Data_Header], pBuff[(32*(count-1)) + 29 + Data_Header], pBuff[(32*(count-1)) + 30 + Data_Header], pBuff[(32*(count-1)) + 31 + Data_Header]);
 
 		//////////////////////////////////////////////////////////////
-		// Incomplete line transmission
+		// Incompleted line transmission
 		//////////////////////////////////////////////////////////////
 		if(etc != 0)
 		{
 			DPM7K_SPI_CLK_LOW; //SPI_CLK_Init 	
 			DPM7K_SPI_CS_LOW; //CS_Enable		
 			//delay_u(5);
+			
 			Write_Command_SPI(0x31);
 			Write_Data_SPI(0x00); //dp.sdp.md.write CMD ID0
 			Write_Data_SPI(0x20); //dp.sdp.md.write CMD ID1
 			Write_Data_SPI(0x07); //dp.sdp.md.write CMD ID2
 			Write_Data_SPI(0x1F); //dp.sdp.md.write CMD ID3, Length 32Byte 
 			
-			if(PocbSetting.gm_MODEL_NAME == D970_OB)
-			{
-				Write_Data_SPI(0x00); //(pPacket->Addr >> 24) & 0xFF);
-				Write_Data_SPI(0x2C); //(pPacket->Addr >> 16) & 0xFF);
-				Write_Data_SPI(0x1F); //(pPacket->Addr >> 8) & 0xFF);
-				Write_Data_SPI(0x00); //(pPacket->Addr) & 0xFF);
-			}
-			else if(PocbSetting.gm_MODEL_NAME == D970_SB)
-			{
-				if(pPacket->mode == 0) //LUT Data Write to Page Buffer
-				{
-					Write_Data_SPI(0x6C); //HB0, 6Ch Fixed
-					Write_Data_SPI(0x04); //HB1, 04h Fixed
-					Write_Data_SPI(etc - 1); //HB2, Remaining Payload Length(N-1)
-					Write_Data_SPI(0x00); //HB3, 00h Fixed
-				}
-				else if(pPacket->mode == 1) //LUT Data Write to SRAM
-				{
-					Write_Data_SPI(0x3C); //HB0, 3Ch(Memory Write Continue)
-					Write_Data_SPI(0x04); //HB1, 04h Fixed
-					Write_Data_SPI(etc - 1); //HB2, Remaining Payload Length(N-1)
-					Write_Data_SPI(0x00); //HB3, 00h Fixed
-				}
+			//LUT Data Write to SRAM
+			Write_Data_SPI(0x3C); //HB0, 3Ch Fixed 
+			Write_Data_SPI(0x04); //HB1, 04h Fixed
+			Write_Data_SPI(etc - 1); //HB2, Payload Length(N-1)
+			Write_Data_SPI(0x00); //HB3, 00h Fixed
+			
+			for(byte = 0; byte < etc; byte++)
+			{		
+				Write_Data_SPI(pBuff[Data_Header + (32 * count) + byte]);				
 			}
 			
-			for(j=0 ; j < etc ; j++)
-			{				
-				Write_Data_SPI(pBuff[(32*count) + j + Data_Header]);						
-			}
-			for(j=etc; j<32; j++)	Write_Data_SPI(0x00); // Very important
+			for(byte = etc; byte < 32; byte++)	Write_Data_SPI(0x00); // Very important
 			//delay_u(5);
 			DPM7K_SPI_CS_HIGH; //CS_Disable
 	
 		    FLASH_Write_Ack();
-
-			/*for(i = 0 ; i < 16 ; i++) 
-			{	
-				DPM7K_SPI_CLK_LOW; //SPI_CLK_Init 	
-				DPM7K_SPI_CS_LOW;	//CS_Enable
-				//delay_u(5);
-				Write_Command_SPI(0x31);
-				Write_Data_SPI(0x00);
-				Write_Data_SPI(0x20);
-				Write_Data_SPI(0x07);
-				Write_Data_SPI(0x1F); //32 - 1
-				
-				Write_Data_SPI(0x00); //(pPacket->Addr >> 24) & 0xFF);
-				Write_Data_SPI(0x2C);//(pPacket->Addr >> 16) & 0xFF);
-				Write_Data_SPI(0x1F);//(pPacket->Addr >> 8) & 0xFF);
-				Write_Data_SPI(0x00);//(pPacket->Addr) & 0xFF);
-
-
-				for(j=0 ; j < 32 ; j++)
-				{
-					Write_Data_SPI(0x00); 				
-				}
-				//delay_u(5);
-				DPM7K_SPI_CS_HIGH;	 //CS_Disable
-					
-				FLASH_Write_Ack();
-			}*/		
 		}
 	}
-	//delay_m(10);
 
 	printf(" Data Send - Total_Length = %d \r\n",Total_Length);	
 	SendOCAckPack(0);
 	return 0;	
 }
 
-#endif
-
-
-#if 0
-#endif
 
 void ALPM_Enable(void)
 {
@@ -2450,7 +2687,7 @@ void DP_DBV_Change(int DBV)
 	h_DBV_D = (DBV >> 8) & 0xFF;
 	l_DBV_D	= (DBV & 0xFF);
 
-	if(PocbSetting.gm_MODEL_NAME == D970_OB || PocbSetting.gm_MODEL_NAME == D970_SB)
+	if(PocbSetting.gm_MODEL_NAME == D970_OB)
 	{
 		//x2846.spi.write  0x0004  0x049E 
 		DP_Write(0x31, 12, 0x10, 0xA0, 0x00, 0x00, 
