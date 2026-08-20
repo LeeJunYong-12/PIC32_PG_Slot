@@ -17,6 +17,7 @@
 #define D970_OB		1
 #define X4022		2
 
+#define BIT_SHIFT	2
 
 #define CH_POS_MAX   24
 

@@ -764,48 +764,48 @@ unsigned char i2c_MasterStart(unsigned char direct, unsigned char addr)
 unsigned char i2c_ReceiveByte(unsigned char ack)
 {
 	unsigned char i;
-	unsigned char value;
+	unsigned char value=0;
 
+	REDRIVER_I2C_SDA_INPUT;
+	delay_u(20);
 
 	for (i=0; i<8; i++)
-	{
+	{ 
 		value<<=1;
-		REDRIVER_I2C_SDA_HIGH;
 		REDRIVER_I2C_SCL_HIGH;
-
-		REDRIVER_I2C_SDA_INPUT; 
-		delay_u(10);
+		delay_u(20);
 		if (REDRIVER_I2C_SDA_READ)
 			value|=BIT0;
-		//delay_u(1);
+		delay_u(20);
 		REDRIVER_I2C_SCL_LOW;
-	
-		REDRIVER_I2C_SDA_OUTPUT;//mPORTCSetPinsDigitalOut(BIT_3);
-		delay_u(10);
+		delay_u(20);
 	}
-   //	REDRIVER_I2C_SDA_LOW;
 
-	if(ack)
-		REDRIVER_I2C_SDA_LOW;
-	else
-		REDRIVER_I2C_SDA_HIGH;
-    	delay_u(12);
+	REDRIVER_I2C_SDA_OUTPUT;
+	REDRIVER_I2C_SDA_LOW;
+	delay_u(20);
+	
+	if(ack)	{REDRIVER_I2C_SDA_LOW;}
+	else	{REDRIVER_I2C_SDA_HIGH;}
+	delay_u(20);
 	REDRIVER_I2C_SCL_HIGH;
-    	delay_u(12);
+	delay_u(20);
 	REDRIVER_I2C_SCL_LOW;
+	delay_u(20);
 
-	return value;
+	return value;  	
 }
-
 
 void UTIL_SeqRead(unsigned char deviceID,unsigned char addr, unsigned char *buffer, unsigned char count)
 {
-	unsigned short int retry=3;
-	unsigned char slaveAddr;
+    unsigned short int retry = 3;
+    unsigned char slaveAddr = deviceID;
+    unsigned char status = 1; // 0=성공, 1=실패
 
-	slaveAddr=deviceID;
-	while (retry--)
-	{
+    while (retry--)
+    {
+        uint32_t start_us = micros();
+
 		if (i2c_MasterStart(I2C_WRITE, slaveAddr)==I2C_ACKNOWLEDGE)
 			continue;
 		if (i2c_SendByte(addr)==I2C_NON_ACKNOWLEDGE)
@@ -813,23 +813,29 @@ void UTIL_SeqRead(unsigned char deviceID,unsigned char addr, unsigned char *buff
 		if (i2c_MasterStart(I2C_READ, slaveAddr)==I2C_ACKNOWLEDGE)
 			continue;
 
-		//mPORTCSetPinsDigitalIn(BIT_3); // SDA INPUT
-		while(count) // loop to burst read
-		{
-			count--;
-			*buffer = i2c_ReceiveByte(count); // receive byte
-			buffer++; // next byte pointer
-		} // while
-		//mPORTCSetPinsDigitalOut(BIT_3);;
-		delay_u(5);
-		break;
-	}
-	//mPORTCSetPinsDigitalOut(BIT_3);;
-	i2c_Stop();
-//	delay_u(200);
+        // 데이터 수신
+        while (count)
+        {
+            // 타임아웃 체크
+            if ((micros() - start_us) > 2000) {
+                break;
+            }
 
+            count--;
+            *buffer = i2c_ReceiveByte(count > 0 ? 1 : 0); // 마지막 바이트는 NACK
+            buffer++;
+        }
+
+        delay_u(20);
+        status = 0; // 성공
+        break;
+    }
+
+    REDRIVER_I2C_SDA_OUTPUT;
+    i2c_Stop();
+
+    return status;
 }
-
 
 void UTIL_SeqWrite(unsigned char slaveAddr,unsigned char Index, unsigned char *pBuf, unsigned char ucBufLen)
 {
@@ -860,7 +866,6 @@ void UTIL_SeqWrite(unsigned char slaveAddr,unsigned char Index, unsigned char *p
 	//EEP_WP_HIGH;
 
 }
-
 
 void Send_DPRedirveEn(void)
 {

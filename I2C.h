@@ -21,9 +21,11 @@
 #define HIBYTE(value)             ((unsigned char)((value) / 0x100))
 #define LOBYTE(value)             ((unsigned char)(value))
 
-#define 	NY1EEPROM_ADDRESS	0xA4
+#define 	NY1EEPROM_ADDRESS	0xA2
 #define 	Start_Addr	0xFA //0x00
 
+#define 	VenturaID_ADDRESS	0xA4
+#define 	VD_Start_Addr		0xFA //0x61
 
 #define _HIGH    1
 #define _LOW     0
