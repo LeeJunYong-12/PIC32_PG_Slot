@@ -1402,7 +1402,95 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			else if(!strcmp( pPacket->FunName , "CIRCLE7_INIT" )) 		CIRCLE7_INIT();
 			SendOCAckPack(pPacket->flag);
 		}
+	}
+	else if(pHeader->PacketType == E_WRDATA_BULK_PACKET)
+	{ 	
+		lpWR_DATA_BULK_PACKE pPacket = (lpWR_DATA_BULK_PACKE) pBuff;
+		
+		unsigned char result = 0;
+		unsigned char cmd_count = 0;
+		unsigned short cmd_length = 0;
+		unsigned short next_pos = 0;
+		unsigned int address = 0;
+		unsigned char *p;
+		
+		while(cmd_count < pPacket->cmdCount)
+		{
+			p = (char *)malloc(sizeof(char) * 512);
+			
+			cmd_length |= pPacket->Para1[next_pos + 1] << 8;
+			cmd_length |= pPacket->Para1[next_pos + 2];
 
+			address |= pPacket->Para1[next_pos + 3] << 24;
+			address |= pPacket->Para1[next_pos + 4] << 16;
+			address |= pPacket->Para1[next_pos + 5] << 8;
+			address |= pPacket->Para1[next_pos + 6];
+			
+			p[0] = 0x00;
+			p[1] = 0x20; 
+
+			switch(pPacket->Para1[next_pos])
+			{
+				case 0: //sb  aux.write.sb(D-IC)	
+					//printf("WRITE DATA BULK SB\r\n");
+					p[2] = 0x10;    
+					p[3] = (cmd_length - 1); 
+					p[4] = (address >> 16) & 0xFF;	 
+					p[5] = (address >> 24) & 0xFF;
+					p[6] = (address) & 0xFF;
+					p[7] = (address >> 8) & 0xFF;
+					break;
+					
+				case 1: //sb256	 aux.write.sb256(D-IC)		
+					//printf("WRITE DATA BULK SB256\r\n");
+					p[2] = 0x12;
+					p[3] = (cmd_length - 1); 
+					p[4] = (address >> 16) & 0xFF;	 
+					p[5] = (address >> 24) & 0xFF;
+					p[6] = (address) & 0xFF;
+					p[7] = (address >> 8) & 0xFF;
+					break;
+					
+				case 2: //sdp.md				
+					//printf("WRITE DATA BULK SDP_MD\r\n");
+					p[2] = 0x07;   
+					p[3] = (cmd_length - 1); 
+					p[4] = (address >> 24) & 0xFF;
+					p[5] = (address >> 16) & 0xFF;
+					p[6] = (address >> 8) & 0xFF;
+					p[7] = (address) & 0xFF;	
+					break;
+					
+				case 3: //dpcd
+					//printf("WRITE DATA BULK DPCD\r\n");
+					p[2] = 0x00;   
+					p[3] = (cmd_length - 1); 
+					p[4] = (address) & 0xFF;	    
+					p[5] = (address >> 8) & 0xFF;  
+					p[6] = (address >> 16) & 0xFF;
+					p[7] = (address >> 24) & 0xFF;
+					break;	
+			}
+
+			memcpy(&p[8], &pPacket->Para1[next_pos + 7], cmd_length);
+			
+			result = DP_Write_Pointer(0x31, (cmd_length + 8), p);
+
+			next_pos += cmd_length + 3;
+			cmd_count++;
+
+			cmd_length = 0;
+			address = 0;
+
+			memset(p, 0, sizeof(p));
+
+			free(p);
+
+			if(result == FALSE)		break;
+		}
+
+		if(result == FALSE)		SendAckPack(0);
+		else					SendAckPack(1);
 	}
 	else if(pHeader->PacketType == E_OC_VI_PACKET) //f_OC_VI_CHK->(ALL, 1, Mode, Type); 
 	{ 	
@@ -2101,7 +2189,7 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,8,3,0};	// Add to read Carrier ID, UFlex, Ventura ID
+	unsigned char appVersioin[4] = {26,9,2,0};
 	//unsigned char appVersioin[4] = {26,7,22,0};
 	//unsigned char appVersioin[4] = {26,7,20,0};
 	//unsigned char appVersioin[4] = {26,7,17,0};

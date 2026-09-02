@@ -104,7 +104,7 @@ void DP_WR_Seq_Register(unsigned char Command, unsigned char *data, unsigned sho
 {
 	unsigned int i;
 	//printf("Command : 0x%02X, Length : %d\n\r", Command, Length);
-
+	
 	DPM7K_SPI_start();
 	Write_Command_SPI(Command);
 

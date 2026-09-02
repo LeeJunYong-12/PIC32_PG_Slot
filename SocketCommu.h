@@ -85,6 +85,7 @@ enum PACKET_TYPE{
 	E_OC_SRAM_WR_PACKET = 110,
     E_OC_VI_PACKET = 199,
 	E_OC_TEMP_PACKET = 200,
+	E_WRDATA_BULK_PACKET = 201,
 };
 
 typedef struct
@@ -564,6 +565,13 @@ typedef struct {
 	unsigned char	UFLEX_D[40];   // U-FLEX ID
 	unsigned int    ParaLength;
 }FLASH_RD_PACKE , *lpFLASH_RD_PACKE;
+
+typedef struct {
+	unsigned char	PacketType;   
+	unsigned char	flag; 
+	unsigned char	cmdCount; 
+	unsigned char	Para1[1024];
+} WR_DATA_BULK_PACKE, *lpWR_DATA_BULK_PACKE;
 
 typedef struct _OC_BOX_PACKET_
 {
