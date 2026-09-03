@@ -1813,25 +1813,66 @@ unsigned short ADS8686_ADC_SINGLE(unsigned char  dev_num, unsigned char ch)
 
 unsigned short ADS8686_ADC_ET(unsigned char  dev_num, unsigned char ch)
 {
-	unsigned short rebit = 0x0000;
-	unsigned short rdData_A, rdData_B;
+	static unsigned short rdData_B_saved = 0; 
+    unsigned short rdData_A = 0;
+    int cnt;
 
 	if(dev_num == 0 && ch == 0)
-	{
-		ADS8686_ConfigADC();
-		ProvideConvstPulseAndWait();
-	}
-	if(dev_num == 0)
-	{
-		rdData_A = ADS8686_ADC_Transmit(0, rebit);
-		//rdData_B = ADS8686_ADC_Transmit(0, rebit);
-    	return rdData_A;
-	}
-	else
-	{
-		rdData_B = ADS8686_ADC_Transmit(0, rebit);
-		return rdData_B;
-	}
+    {
+        ADS8686_ConfigADC();
+        ProvideConvstPulseAndWait();
+    }
+
+    if(dev_num == 0)
+    {
+        TI_ADC_CS_LOW;
+
+        Nop(); Nop(); 
+		
+        rdData_A = 0;
+
+        for(cnt = 0; cnt < 16; cnt++)
+        {   
+            rdData_A <<= 1;
+
+            UP_SPI_SCK_HIGH;
+
+            Nop();
+
+            if(UP_SPI_MISO) rdData_A |= 0x0001;
+
+            UP_SPI_SCK_LOW;
+
+            Nop();
+        }
+
+        rdData_B_saved = 0;
+
+        for(cnt = 0; cnt < 16; cnt++)
+        {   
+            rdData_B_saved <<= 1;
+
+            UP_SPI_SCK_HIGH;
+
+            Nop();
+
+            if(UP_SPI_MISO) rdData_B_saved |= 0x0001;
+
+            UP_SPI_SCK_LOW;
+
+            Nop();
+        }
+
+        Nop(); Nop(); 
+
+        TI_ADC_CS_HIGH;
+
+        return rdData_A; 
+    }
+    else
+    {
+        return rdData_B_saved;
+    }
 }
 
 void X4022_TI_SYNC_VI(unsigned char cnt, unsigned char mCH)
