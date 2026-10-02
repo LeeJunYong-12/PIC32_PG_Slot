@@ -468,16 +468,16 @@ unsigned char ET_RDV_i2c_SendByte(unsigned char value)
 		else
 			ET_RDV_I2C_SDA_LOW;
 
-		delay_u(12);
+		delay_u(10);
 		ET_RDV_I2C_SCL_HIGH;
-		delay_u(12);
+		delay_u(10);
 		ET_RDV_I2C_SCL_LOW;
 		value<<=1;
 	}
 	ET_RDV_I2C_SCL_LOW;
 	ET_RDV_I2C_SDA_HIGH;
-	ET_RDV_I2C_SDA_READ; //mPORTCSetPinsDigitalIn(BIT_3); // SDA INPUT
-	delay_u(3);
+	ET_RDV_I2C_SDA_INPUT; 
+	delay_u(5);
 
 	ET_RDV_I2C_SCL_HIGH;
 	delay_u(9);//Nop();Nop();Nop();
@@ -497,58 +497,67 @@ unsigned char ET_RDV_i2c_SendByte(unsigned char value)
 unsigned char ET_RDV_i2c_MasterStart(unsigned char direct, unsigned char addr)
 {
 	unsigned char retry=3;
+	unsigned char ret;
 
 	if (direct==I2C_READ) // Set I2C direction bit.
 		addr|=BIT0;
-	else
+	else{
 		addr&=~BIT0;
-
-	while (retry--)
-	{
-		if (ET_RDV_i2c_Start()==0)
-			continue;
-
-		if (ET_RDV_i2c_SendByte(addr)==I2C_ACKNOWLEDGE) // send address success
-			return TRUE;
-		ET_RDV_i2c_Stop();
-		delay_u(1);
-
 	}
-	return 0;
+
+    while (retry--)
+    {
+        if (ET_RDV_i2c_Start() == 0)
+        {
+            ET_RDV_i2c_Stop();
+            delay_u(10);
+            continue;
+        }
+
+        ret = ET_RDV_i2c_SendByte(addr);
+        if (ret == I2C_ACKNOWLEDGE){
+			
+        	//i2c_Stop1();
+        	delay_u(10);
+            return TRUE;
+        }
+    }
+
+	return FALSE;
 }
 
 //============================================
 unsigned char ET_RDV_i2c_ReceiveByte(unsigned char ack)
 {
 	unsigned char i;
-	unsigned char value;
+	unsigned char value=0;
 
-	ET_RDV_I2C_SDA_INPUT; //mPORTCSetPinsDigitalIn(BIT_3); // SDA INPUT
+	ET_RDV_I2C_SDA_INPUT;
+	delay_u(20);
 
 	for (i=0; i<8; i++)
-	{
+	{ 
 		value<<=1;
-		ET_RDV_I2C_SDA_HIGH;
 		ET_RDV_I2C_SCL_HIGH;
-		delay_u(12);
+		delay_u(20);
 		if (ET_RDV_I2C_SDA_READ)
 			value|=BIT0;
-		//delay_u(1);
+		delay_u(20);
 		ET_RDV_I2C_SCL_LOW;
-		delay_u(12);
+		delay_u(20);
 	}
-   //	REDRIVER_I2C_SDA_LOW;
-	ET_RDV_I2C_SDA_OUTPUT;//mPORTCSetPinsDigitalOut(BIT_3);
-	//delay_u(12);
 
-	if(ack)
-		ET_RDV_I2C_SDA_LOW;
-	else
-		ET_RDV_I2C_SDA_HIGH;
-    	delay_u(12);
+	ET_RDV_I2C_SDA_OUTPUT;
+	ET_RDV_I2C_SDA_LOW;
+	delay_u(20);
+	
+	if(ack)	{ET_RDV_I2C_SDA_LOW;}
+	else	{ET_RDV_I2C_SDA_HIGH;}
+	delay_u(20);
 	ET_RDV_I2C_SCL_HIGH;
-    	delay_u(12);
+	delay_u(20);
 	ET_RDV_I2C_SCL_LOW;
+	delay_u(20);
 
 	return value;
 }
@@ -556,12 +565,14 @@ unsigned char ET_RDV_i2c_ReceiveByte(unsigned char ack)
 
 void ET_RDV_UTIL_SeqRead(unsigned char deviceID,unsigned char addr, unsigned char *buffer, unsigned char count)
 {
-	unsigned short int retry=3;
-	unsigned char slaveAddr;
+    unsigned short int retry = 3;
+    unsigned char slaveAddr = deviceID;
+    unsigned char status = 1; // 0=성공, 1=실패
 
-	slaveAddr=deviceID;
-	while (retry--)
-	{
+    while (retry--)
+    {
+        uint32_t start_us = micros();
+
 		if (ET_RDV_i2c_MasterStart(I2C_WRITE, slaveAddr)==I2C_ACKNOWLEDGE)
 			continue;
 		if (ET_RDV_i2c_SendByte(addr)==I2C_NON_ACKNOWLEDGE)
@@ -569,21 +580,26 @@ void ET_RDV_UTIL_SeqRead(unsigned char deviceID,unsigned char addr, unsigned cha
 		if (ET_RDV_i2c_MasterStart(I2C_READ, slaveAddr)==I2C_ACKNOWLEDGE)
 			continue;
 
-		//mPORTCSetPinsDigitalIn(BIT_3); // SDA INPUT
-		while(count) // loop to burst read
-		{
-			count--;
-			*buffer = ET_RDV_i2c_ReceiveByte(count); // receive byte
-			buffer++; // next byte pointer
-		} // while
-		//mPORTCSetPinsDigitalOut(BIT_3);;
-		delay_u(1);
-		break;
-	}
-	//mPORTCSetPinsDigitalOut(BIT_3);;
-	ET_RDV_i2c_Stop();
-//	delay_u(200);
+        // 데이터 수신
+        while (count)
+        {
+            // 타임아웃 체크
+            if ((micros() - start_us) > 2000) {
+                break;
+            }
 
+            count--;
+            *buffer = ET_RDV_i2c_ReceiveByte(count > 0 ? 1 : 0); // 마지막 바이트는 NACK
+            buffer++;
+        }
+
+        delay_u(20);
+        status = 0; // 성공
+        break;
+    }
+
+    ET_RDV_I2C_SDA_OUTPUT;
+    ET_RDV_i2c_Stop();
 }
 
 
@@ -614,7 +630,6 @@ void ET_RDV_UTIL_SeqWrite(unsigned char slaveAddr,unsigned char Index, unsigned 
 
 	ET_RDV_i2c_Stop();
 	//EEP_WP_HIGH;
-
 }
 
 void ET_RDV_Send_DPRedirveEn(void)
