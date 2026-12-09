@@ -658,6 +658,7 @@ typedef struct
 	unsigned char       gm_VSize_hbyte;
 	unsigned char       gm_VSize_lbyte;
 
+	unsigned char   	gm_BIT_DEPTH;
 } ModeInfoValue, *lpModeInfoValue;
 
 typedef struct {
@@ -676,7 +677,6 @@ typedef struct {
 	unsigned int  	gm_Sen_Type;
 
 	unsigned char   gm_Sen_OnOff;
-	
 } POCB_VariableSettingType1;
 
 

@@ -205,6 +205,12 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 
 			SendAckPack(1);
 		}
+		else if(!strncmp( pPacket->FunName , "m_SLOT_BIT_DEPTH", 16))
+		{
+			printf("m_SLOT_BIT_DEPTH = %dbit \r\n", pPacket->Para1);
+		    ModeInfo.gm_BIT_DEPTH = pPacket->Para1;
+			SendAckPack(1);
+		}
 		else if(!strncmp( pPacket->FunName , "f_PORT_GPO",10))
 		{
 			printf("f_PORT_GPO : port= 0x%02X , control=%d \r\n" , pPacket->FunName[10], pPacket->Para2);
@@ -874,11 +880,26 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		else if (!strcmp( pPacket->FunName , "f_VARIABLE_PAT" ))
 		{	   		
 			GlobalSetting1.DPM7K_Init_Flag = 1; // slot into pattern initial
-			
-			GlobalSetting1.gmVARGRed	=	pPacket->Para2 << BIT_SHIFT;
-			GlobalSetting1.gmVARGGreen	=	pPacket->Para3 << BIT_SHIFT;
-			GlobalSetting1.gmVARGBlue	=	pPacket->Para4 << BIT_SHIFT;
 
+			if(ModeInfo.gm_BIT_DEPTH == 8)
+			{
+				GlobalSetting1.gmVARGRed	=	pPacket->Para2 << BIT_SHIFT_2;
+				GlobalSetting1.gmVARGGreen	=	pPacket->Para3 << BIT_SHIFT_2;
+				GlobalSetting1.gmVARGBlue	=	pPacket->Para4 << BIT_SHIFT_2;
+			}
+			else if(ModeInfo.gm_BIT_DEPTH == 9)
+			{	
+				GlobalSetting1.gmVARGRed	=	pPacket->Para2 << BIT_SHIFT_1;
+				GlobalSetting1.gmVARGGreen	=	pPacket->Para3 << BIT_SHIFT_1;
+				GlobalSetting1.gmVARGBlue	=	pPacket->Para4 << BIT_SHIFT_1;
+			}
+			else	// Default 10 bit
+			{
+				GlobalSetting1.gmVARGRed	=	pPacket->Para2;	
+				GlobalSetting1.gmVARGGreen	=	pPacket->Para3;
+				GlobalSetting1.gmVARGBlue	=	pPacket->Para4;
+			}
+			
 			printf("f_VARIABLE_PAT : R(%d), G(%d), B(%d)\r\n", GlobalSetting1.gmVARGRed, GlobalSetting1.gmVARGGreen, GlobalSetting1.gmVARGBlue);
 
 			//DP_Write(0xE5, 2, ModeInfo.gm_HSize_lbyte, ModeInfo.gm_HSize_hbyte);	//spi.write 0xE5   width	 HACT 
@@ -1509,14 +1530,41 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 	{ 
 		GlobalSetting1.DPM7K_Init_Flag = 1;
 		lpOC_BOX_PACKET pPacket = (lpOC_BOX_PACKET)pBuff;
-		int box_color_r = pPacket->DUAL_BOX_COLOR_R << BIT_SHIFT;
-		int box_color_g = pPacket->DUAL_BOX_COLOR_G << BIT_SHIFT;
-		int box_color_b = pPacket->DUAL_BOX_COLOR_B << BIT_SHIFT;
 
-		int bg_color_r = pPacket->DUAL_BACK_COLOR_R << BIT_SHIFT;
-		int bg_color_g = pPacket->DUAL_BACK_COLOR_G << BIT_SHIFT;
-		int	bg_color_b = pPacket->DUAL_BACK_COLOR_B << BIT_SHIFT;
+		int box_color_r, box_color_g, box_color_b;
+		int bg_color_r, bg_color_g, bg_color_b;
 
+		if(ModeInfo.gm_BIT_DEPTH == 8)
+		{			
+			box_color_r = pPacket->DUAL_BOX_COLOR_R << BIT_SHIFT_2;
+			box_color_g = pPacket->DUAL_BOX_COLOR_G << BIT_SHIFT_2;
+			box_color_b = pPacket->DUAL_BOX_COLOR_B << BIT_SHIFT_2;
+
+			bg_color_r = pPacket->DUAL_BACK_COLOR_R << BIT_SHIFT_2;
+			bg_color_g = pPacket->DUAL_BACK_COLOR_G << BIT_SHIFT_2;
+			bg_color_b = pPacket->DUAL_BACK_COLOR_B << BIT_SHIFT_2;
+		}
+		else if(ModeInfo.gm_BIT_DEPTH == 9)
+		{	
+			box_color_r = pPacket->DUAL_BOX_COLOR_R << BIT_SHIFT_1;
+			box_color_g = pPacket->DUAL_BOX_COLOR_G << BIT_SHIFT_1;
+			box_color_b = pPacket->DUAL_BOX_COLOR_B << BIT_SHIFT_1;
+
+			bg_color_r = pPacket->DUAL_BACK_COLOR_R << BIT_SHIFT_1;
+			bg_color_g = pPacket->DUAL_BACK_COLOR_G << BIT_SHIFT_1;
+			bg_color_b = pPacket->DUAL_BACK_COLOR_B << BIT_SHIFT_1;
+		}
+		else
+		{
+			box_color_r = pPacket->DUAL_BOX_COLOR_R;
+			box_color_g = pPacket->DUAL_BOX_COLOR_G;
+			box_color_b = pPacket->DUAL_BOX_COLOR_B;
+
+			bg_color_r = pPacket->DUAL_BACK_COLOR_R;
+			bg_color_g = pPacket->DUAL_BACK_COLOR_G;
+			bg_color_b = pPacket->DUAL_BACK_COLOR_B;
+		}
+		
 		if(strcmp(pPacket->FunName, "image.box2") == 0)
 		{
 		    //printf("image.box2 : box_x1(%d), box_Y1(%d), box_color(%d,%d,%d)\r\n",pPacket->DUAL_BOX_X[0],pPacket->DUAL_BOX_Y[0],pPacket->DUAL_BOX_COLOR_R,pPacket->DUAL_BOX_COLOR_G,pPacket->DUAL_BOX_COLOR_B); 
@@ -1590,9 +1638,26 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		int circle_color[18];
 		unsigned char i;
 
-		for(i = 0; i < sizeof(circle_color); i++)
+		if(ModeInfo.gm_BIT_DEPTH == 8)
+		{			
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i] << BIT_SHIFT_2;
+			}
+		}
+		else if(ModeInfo.gm_BIT_DEPTH == 9)
+		{	
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i] << BIT_SHIFT_1;
+			}
+		}
+		else
 		{
-			circle_color[i] = pPacket->CIRCLE_COLOR[i] << BIT_SHIFT;
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i];
+			}
 		}
 
 		if(strcmp(pPacket->FunName, "image.circle3") == 0)
@@ -1687,9 +1752,26 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		int circle_color[18];
 		unsigned char i;
 
-		for(i = 0; i < sizeof(circle_color); i++)
+		if(ModeInfo.gm_BIT_DEPTH == 8)
+		{			
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i] << BIT_SHIFT_2;
+			}
+		}
+		else if(ModeInfo.gm_BIT_DEPTH == 9)
+		{	
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i] << BIT_SHIFT_1;
+			}
+		}
+		else
 		{
-			circle_color[i] = pPacket->CIRCLE_COLOR[i] << BIT_SHIFT;
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i];
+			}
 		}
 
 		if(strcmp(pPacket->FunName, "image.circle6") == 0)
@@ -1779,9 +1861,26 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		int circle_color[18];
 		unsigned char i;
 		
-		for(i = 0; i < sizeof(circle_color); i++)
+		if(ModeInfo.gm_BIT_DEPTH == 8)
+		{			
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i] << BIT_SHIFT_2;
+			}
+		}
+		else if(ModeInfo.gm_BIT_DEPTH == 9)
+		{	
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i] << BIT_SHIFT_1;
+			}
+		}
+		else
 		{
-			circle_color[i] = pPacket->CIRCLE_COLOR[i] << BIT_SHIFT;
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i];
+			}
 		}
 
 		printf("pPacket->FunName = %s \r\n", pPacket->FunName);
@@ -1852,17 +1951,51 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		GlobalSetting1.DPM7K_Init_Flag = 1;
 		lp_OC_IMAGE_FFR_PACKET_ pPacket = (lp_OC_IMAGE_FFR_PACKET_)pBuff;
 
+		int box_color_r, box_color_g, box_color_b;
+		int bg_color_r, bg_color_g, bg_color_b;
+
+		if(ModeInfo.gm_BIT_DEPTH == 8)
+		{			
+			box_color_r = pPacket->BOX_COLOR[0] << BIT_SHIFT_2;
+			box_color_g = pPacket->BOX_COLOR[1] << BIT_SHIFT_2;
+			box_color_b = pPacket->BOX_COLOR[2] << BIT_SHIFT_2;
+
+			bg_color_r = pPacket->BG_COLOR[0] << BIT_SHIFT_2;
+			bg_color_g = pPacket->BG_COLOR[1] << BIT_SHIFT_2;
+			bg_color_b = pPacket->BG_COLOR[2] << BIT_SHIFT_2;
+		}
+		else if(ModeInfo.gm_BIT_DEPTH == 9)
+		{	
+			box_color_r = pPacket->BOX_COLOR[0] << BIT_SHIFT_1;
+			box_color_g = pPacket->BOX_COLOR[1] << BIT_SHIFT_1;
+			box_color_b = pPacket->BOX_COLOR[2] << BIT_SHIFT_1;
+
+			bg_color_r = pPacket->BG_COLOR[0] << BIT_SHIFT_1;
+			bg_color_g = pPacket->BG_COLOR[1] << BIT_SHIFT_1;
+			bg_color_b = pPacket->BG_COLOR[2] << BIT_SHIFT_1;
+		}
+		else
+		{
+			box_color_r = pPacket->BOX_COLOR[0];
+			box_color_g = pPacket->BOX_COLOR[1];
+			box_color_b = pPacket->BOX_COLOR[2];
+
+			bg_color_r = pPacket->BG_COLOR[0];
+			bg_color_g = pPacket->BG_COLOR[1];
+			bg_color_b = pPacket->BG_COLOR[2];
+		}
+
 		printf("pPacket->FunName = %s \r\n", pPacket->FunName);
 
 		if(strcmp(pPacket->FunName, "image.ffr") == 0)
 	    {  
-			DP_Write(0xD8, 2, ((pPacket->BOX_COLOR[2] << 2) & 0xFF), (((pPacket->BOX_COLOR[2] << 2) & 0xFF00) >> 8));		//spi.write 0xD8 b0 << 2				
-			DP_Write(0xD9, 2, ((pPacket->BOX_COLOR[1] << 2) & 0xFF), (((pPacket->BOX_COLOR[1] << 2) & 0xFF00) >> 8));		//spi.write 0xD9 g0 << 2			
-			DP_Write(0xDA, 2, ((pPacket->BOX_COLOR[0] << 2) & 0xFF), (((pPacket->BOX_COLOR[0] << 2) & 0xFF00) >> 8));		//spi.write 0xDA r0 << 2
+			DP_Write(0xD8, 2, ((box_color_b << 2) & 0xFF), (((box_color_b << 2) & 0xFF00) >> 8));		//spi.write 0xD8 b0 << 2				
+			DP_Write(0xD9, 2, ((box_color_g << 2) & 0xFF), (((box_color_g << 2) & 0xFF00) >> 8));		//spi.write 0xD9 g0 << 2			
+			DP_Write(0xDA, 2, ((box_color_r << 2) & 0xFF), (((box_color_r << 2) & 0xFF00) >> 8));		//spi.write 0xDA r0 << 2
 			
-			DP_Write(0xE2, 2, (pPacket->BG_COLOR[2] >> 2), (((pPacket->BG_COLOR[1] << 6) & 0xFF00) >> 8));		//spi.write 0xE2 ((g1<<6) & 0xFF00 | (b1>>2))
-			DP_Write(0xE3, 2, (pPacket->BG_COLOR[0] >> 2), 0x00);		//spi.write 0xE3 (r1>>2);	
-			DP_Write(0xD0, 2, ((pPacket->BG_COLOR[2] & 0x03) << 4), (((pPacket->BG_COLOR[0] & 0x03) << 4) | (pPacket->BG_COLOR[1] & 0x03)));		//spi.write 0xD0 ((r1&0x3)<<12) | ((g1&0x3)<<8) | ((b1&0x3)<<4)
+			DP_Write(0xE2, 2, (bg_color_b >> 2), (((bg_color_g << 6) & 0xFF00) >> 8));		//spi.write 0xE2 ((g1<<6) & 0xFF00 | (b1>>2))
+			DP_Write(0xE3, 2, (bg_color_r >> 2), 0x00);		//spi.write 0xE3 (r1>>2);	
+			DP_Write(0xD0, 2, ((bg_color_b & 0x03) << 4), (((bg_color_r & 0x03) << 4) | (bg_color_g & 0x03)));		//spi.write 0xD0 ((r1&0x3)<<12) | ((g1&0x3)<<8) | ((b1&0x3)<<4)
 			
 			DP_Write(0xF2, 2, 0x00, 0x00);		//spi.write 0xF2 0
 			DP_Write(0xF3, 2, 0x00, 0x00);		//spi.write 0xF3 0
@@ -1911,13 +2044,13 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 				pPacket->BOX_RGB[1] >= 0 && pPacket->BOX_RGB[1] <= 255 ||
 				pPacket->BOX_RGB[2] >= 0 && pPacket->BOX_RGB[2] <= 255)		
 			{
-				box_rgb[0] = pPacket->BOX_RGB[0] << BIT_SHIFT; 
-				box_rgb[1] = pPacket->BOX_RGB[1] << BIT_SHIFT; 
-				box_rgb[2] = pPacket->BOX_RGB[2] << BIT_SHIFT; 
+				box_rgb[0] = pPacket->BOX_RGB[0] << BIT_SHIFT_2; 
+				box_rgb[1] = pPacket->BOX_RGB[1] << BIT_SHIFT_2; 
+				box_rgb[2] = pPacket->BOX_RGB[2] << BIT_SHIFT_2; 
 
-				bg_rgb[0] = pPacket->BG_RGB[0] << BIT_SHIFT; 
-				bg_rgb[1] = pPacket->BG_RGB[1] << BIT_SHIFT; 
-				bg_rgb[2] = pPacket->BG_RGB[2] << BIT_SHIFT; 
+				bg_rgb[0] = pPacket->BG_RGB[0] << BIT_SHIFT_2; 
+				bg_rgb[1] = pPacket->BG_RGB[1] << BIT_SHIFT_2; 
+				bg_rgb[2] = pPacket->BG_RGB[2] << BIT_SHIFT_2; 
 		
 				DP_Write(0xE2, 2, (box_rgb[2] >> 2), (((box_rgb[1] << 6) & 0xFF00) >> 8));   		//spi.write 0xE2	 ((box_g<<6) & 0xFF00 | (box_b>>2) )                   
 				DP_Write(0xE3, 2, (box_rgb[0] >> 2), 0x00);                                            		//spi.write 0xE3	 (box_r>>2));            
@@ -1951,9 +2084,9 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 				DP_Write(0x31, 7, 0x00, 0x38, 0x01, 0x00, 0, pPacket->BG_RGB[0], pPacket->BG_RGB[1]);
 
 				//odd
-				first_color[0] = (((pPacket->BOX_RGB[0] % 1000) & 0xFF) << BIT_SHIFT); 
-				first_color[1] = (((pPacket->BOX_RGB[1] % 1000) & 0xFF) << BIT_SHIFT); 
-				first_color[2] = (((pPacket->BOX_RGB[2] % 1000) & 0xFF) << BIT_SHIFT); 
+				first_color[0] = (((pPacket->BOX_RGB[0] % 1000) & 0xFF) << BIT_SHIFT_2); 
+				first_color[1] = (((pPacket->BOX_RGB[1] % 1000) & 0xFF) << BIT_SHIFT_2); 
+				first_color[2] = (((pPacket->BOX_RGB[2] % 1000) & 0xFF) << BIT_SHIFT_2); 
 			}
 			else if(pPacket->BOX_RGB[0] >= 2000 && pPacket->BOX_RGB[0] <= 2255 ||
 					pPacket->BOX_RGB[1] >= 2000 && pPacket->BOX_RGB[1] <= 2255 ||
@@ -1963,9 +2096,9 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 				DP_Write(0x31, 7, 0x00, 0x38, 0x01, 0x00, 1, pPacket->BG_RGB[0], pPacket->BG_RGB[1]);
 
 				//odd
-				first_color[0] = (((pPacket->BOX_RGB[0] % 2000) & 0xFF) << BIT_SHIFT); 
-				first_color[1] = (((pPacket->BOX_RGB[1] % 2000) & 0xFF) << BIT_SHIFT); 
-				first_color[2] = (((pPacket->BOX_RGB[2] % 2000) & 0xFF) << BIT_SHIFT); 
+				first_color[0] = (((pPacket->BOX_RGB[0] % 2000) & 0xFF) << BIT_SHIFT_2); 
+				first_color[1] = (((pPacket->BOX_RGB[1] % 2000) & 0xFF) << BIT_SHIFT_2); 
+				first_color[2] = (((pPacket->BOX_RGB[2] % 2000) & 0xFF) << BIT_SHIFT_2); 
 			}
 		
 			if(!solid_pattern)
@@ -2189,7 +2322,8 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,9,2,0};
+	unsigned char appVersioin[4] = {26,12,7,0};		// Add case of the bit depth
+	//unsigned char appVersioin[4] = {26,9,2,0};
 	//unsigned char appVersioin[4] = {26,7,22,0};
 	//unsigned char appVersioin[4] = {26,7,20,0};
 	//unsigned char appVersioin[4] = {26,7,17,0};

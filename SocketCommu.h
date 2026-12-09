@@ -1,5 +1,5 @@
-#define 	EEPROM_ADDRESS	0xA0
-#define	JIGINFORAddr		0X00	// 0X00~0X1F
+#define EEPROM_ADDRESS	0xA0
+#define	JIGINFORAddr	0X00	// 0X00~0X1F
 #define	BARCODEAddr		0X20	// 0X20~0X7F
 #define	JIGNgOkAddr		0X80	// 0X80~0X85
 
@@ -14,12 +14,21 @@
 #define CHK_LEN      10
 #define GAMMA_LEN    57600
 
-#define D970_OB		1
-#define X4022		2
+#define D970_OB			1
+#define X4022			2
 
-#define BIT_SHIFT	2
+#define CH_POS_MAX   	24
 
-#define CH_POS_MAX   24
+enum{
+	BIT_SHIFT_0	= 0,
+	BIT_SHIFT_1,
+	BIT_SHIFT_2,
+	BIT_SHIFT_3,
+	BIT_SHIFT_4,
+	BIT_SHIFT_5,
+	BIT_SHIFT_6,
+	BIT_SHIFT_7,
+};
 
 enum PACKET_TYPE{
 	E_PACKET=0,

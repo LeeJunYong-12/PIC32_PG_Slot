@@ -37,7 +37,7 @@ unsigned int delayTick;
 #define CORE_TIMER_TICKS_PER_MS (SYS_CLK_FREQ / 2000)   // 1ms 
 #define CORE_TIMER_TICKS_PER_US (SYS_CLK_FREQ / 2000000) // 1us 
 
-// 
+//
 #define GetCoreTimer()           _CP0_GET_COUNT()
 #define SetCoreTimer(value)      _CP0_SET_COUNT(value)
 
