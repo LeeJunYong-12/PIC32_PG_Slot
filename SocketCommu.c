@@ -449,28 +449,36 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		}
 		else if(!strcmp( pPacket->FunName , "f_VPVBAT_LIMIT" )) 
 		{
-			//printf("f_VPVBAT_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#if Limit_Debug
+				printf("f_VPVBAT_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#endif
 			gSetPower.VlimitValue[0][1] = pPacket->Para3;
 			gSetPower.VlimitValue[0][0] = pPacket->Para4;		
 			SendAckPack(1);
 		}
 		else if(!strcmp( pPacket->FunName , "f_VP1VX_LIMIT" )) 
 		{
-			//printf("f_VP1VX_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#if Limit_Debug
+				printf("f_VP1VX_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#endif
 			gSetPower.VlimitValue[2][1] = pPacket->Para3;
 			gSetPower.VlimitValue[2][0] = pPacket->Para4;		
 			SendAckPack(1);
 		}
 		else if(!strcmp( pPacket->FunName , "f_VP1V2_LIMIT" ))  
 		{
-			//printf("f_VP1V2_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#if Limit_Debug
+				printf("f_VP1V2_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#endif
 			gSetPower.VlimitValue[4][1] = pPacket->Para3;
 			gSetPower.VlimitValue[4][0] = pPacket->Para4;		
 			SendAckPack(1);
 		}
 		else if(!strcmp( pPacket->FunName , "f_VP1V24_LIMIT" ))  
 		{
-			//printf("f_VP1V24_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#if Limit_Debug
+				printf("f_VP1V24_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#endif
 			gSetPower.VlimitValue[6][1] = pPacket->Para3; // MAX LIMIT
 			gSetPower.VlimitValue[6][0] = pPacket->Para4; // MIN LIMIT			
 			SendAckPack(1);
@@ -512,28 +520,36 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		}
 		else if(!strcmp( pPacket->FunName , "f_IPVBAT_LIMIT" )) 
 		{
-			//printf("f_IPVBAT_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#if Limit_Debug
+				printf("f_IPVBAT_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#endif
 			gSetPower.IlimitValue[1][1] = pPacket->Para3;
 			gSetPower.IlimitValue[1][0] = pPacket->Para4;		
 			SendAckPack(1);
 		}
 		else if(!strcmp( pPacket->FunName , "f_IP1VX_LIMIT" )) 
 		{
-			//printf("f_IP1VX_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#if Limit_Debug
+				printf("f_IP1VX_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#endif
 			gSetPower.IlimitValue[3][1] = pPacket->Para3;
 			gSetPower.IlimitValue[3][0] = pPacket->Para4;		
 			SendAckPack(1);
 		}
 		else if(!strcmp( pPacket->FunName , "f_IP1V2_LIMIT" ))  
 		{
-			//printf("f_IP1V2_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#if Limit_Debug
+				printf("f_IP1V2_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#endif
 			gSetPower.IlimitValue[5][1] = pPacket->Para3;
 			gSetPower.IlimitValue[5][0] = pPacket->Para4;		
 			SendAckPack(1);
 		}
 		else if(!strcmp( pPacket->FunName , "f_IP1V24_LIMIT" ))  
 		{
-			//printf("f_IP1V24_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#if Limit_Debug
+				printf("f_IP1V24_LIMIT : %d, %d, %d\r\n",  pPacket->Para2, pPacket->Para3, pPacket->Para4);
+		#endif
 			gSetPower.IlimitValue[7][1] = pPacket->Para3; // MAX LIMIT
 			gSetPower.IlimitValue[7][0] = pPacket->Para4; // MIN LIMIT					
 			SendAckPack(1);
@@ -1526,6 +1542,15 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		AD_measure_SINGLE(8, pPacket->Type);
 		sendSingeVIPack();
 	}
+	else if(pHeader->PacketType == E_OC_LIMITPACKET) //f_OC_VI_CHK->(ALL, 1, Mode, Type); 
+	{ 
+		if(1)//!strcmp( pPacket->FunName , "f_SLOT_LMT_CHK" ))
+		{
+			printf("f_SLOT_LMT_CHK \r\n");
+			sendLimitAckPack();
+			//SendAckPack(1);
+		}
+	}
 	else if(pHeader->PacketType == E_DUAL_BOX_PACKET)
 	{ 
 		GlobalSetting1.DPM7K_Init_Flag = 1;
@@ -1749,7 +1774,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 		GlobalSetting1.DPM7K_Init_Flag = 1;
 		unsigned char type,w0,w1;
 		lpOC_CIRCLE6_PACKET pPacket = (lpOC_CIRCLE6_PACKET)pBuff;
-		int circle_color[18];
+		int circle_color[15];
 		unsigned char i;
 
 		if(ModeInfo.gm_BIT_DEPTH == 8)
@@ -1928,9 +1953,9 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 			DP_Write(0xD9, 2, ((circle_color[13] << 2)  & 0xFF), (((circle_color[13] << 2) & 0xFF00) >> 8)); //spi.write 0xD9   g4 << 2
 			DP_Write(0xDA, 2, ((circle_color[12] << 2)  & 0xFF), (((circle_color[12] << 2) & 0xFF00) >> 8)); //spi.write 0xDA   r4 << 2
 
-			DP_Write(0xDB, 2, ((circle_color[17] << 2)  & 0xFF), (((circle_color[17] << 2) & 0xFF00) >> 8)); //spi.write 0xD8   b5 << 2
-			DP_Write(0xDC, 2, ((circle_color[16] << 2)  & 0xFF), (((circle_color[16] << 2) & 0xFF00) >> 8)); //spi.write 0xD9   g5 << 2
-			DP_Write(0xDD, 2, ((circle_color[15] << 2)  & 0xFF), (((circle_color[15] << 2) & 0xFF00) >> 8)); //spi.write 0xDA   r5 << 2
+			DP_Write(0xDB, 2, ((circle_color[17] << 2)  & 0xFF), (((circle_color[17] << 2) & 0xFF00) >> 8)); //spi.write 0xDB   b5 << 2
+			DP_Write(0xDC, 2, ((circle_color[16] << 2)  & 0xFF), (((circle_color[16] << 2) & 0xFF00) >> 8)); //spi.write 0xDC   g5 << 2
+			DP_Write(0xDD, 2, ((circle_color[15] << 2)  & 0xFF), (((circle_color[15] << 2) & 0xFF00) >> 8)); //spi.write 0xDD   r5 << 2
 			
 			DP_Write(0xF4, 2, (pPacket->CIRCLE_XY[2] & 0xFF), ((pPacket->CIRCLE_XY[2] & 0xFF00) >> 8));    //spi.write 0xF4   rx0   # radius X0 
 			DP_Write(0xF5, 2, (pPacket->CIRCLE_XY[3] & 0xFF), ((pPacket->CIRCLE_XY[3] & 0xFF00) >> 8));    //spi.write 0xF5   ry0   # radius Y0	
@@ -1943,6 +1968,89 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 
 			DP_Write(0x90, 2, 0x00, 0x00);   	//spi.write 0x90 0x0000
 
+	   	}
+		SendAckPack(1);
+	}
+	else if(pHeader->PacketType == E_CIRCLE8_PTN_PACKET)
+	{ 
+		GlobalSetting1.DPM7K_Init_Flag = 1;
+		unsigned char type,w0,w1;
+		lpOC_CIRCLE8_PACKET pPacket = (lpOC_CIRCLE8_PACKET)pBuff;
+		int circle_color[15];
+		unsigned char i;
+
+		if(ModeInfo.gm_BIT_DEPTH == 8)
+		{			
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i] << BIT_SHIFT_2;
+			}
+		}
+		else if(ModeInfo.gm_BIT_DEPTH == 9)
+		{	
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i] << BIT_SHIFT_1;
+			}
+		}
+		else
+		{
+			for(i = 0; i < sizeof(circle_color); i++)
+			{
+				circle_color[i] = pPacket->CIRCLE_COLOR[i];
+			}
+		}
+
+		if(strcmp(pPacket->FunName, "image.circle8") == 0)
+	    {  
+			//pnc code :  image.circle8 255 0 0 0 255 0 0 0 255 255 255 0 0 255 255 200 300 400 500 4 3 h 3 2 1500 v 20
+
+			DP_Write(0xE2, 2, (circle_color[2] >> 2), (((circle_color[1] << 6) & 0xFF00) >> 8));				//spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )					
+			DP_Write(0xE3, 2, (circle_color[0] >> 2), 0x00); 													//spi.write 0xE3   (r0>>2));			
+			DP_Write(0xD0, 2, ((circle_color[2] & 0x03) << 4), (((circle_color[0] & 0x03) << 4) | (circle_color[1] & 0x03))); 		//spi.write 0xD0   ((r0&0x3)<<12) | ((g0&0x3)<<8) | ((b0&0x3)<<4) );
+
+			DP_Write(0xDB, 2, ((circle_color[5] << 2)	& 0xFF), (((circle_color[5] << 2) & 0xFF00) >> 8));	 //spi.write 0xDB	b1 << 2 		
+			DP_Write(0xDC, 2, ((circle_color[4] << 2)	& 0xFF), (((circle_color[4] << 2) & 0xFF00) >> 8));	 //Spi.write 0xDC	g1<<2
+			DP_Write(0xDD, 2, ((circle_color[3] << 2)	& 0xFF), (((circle_color[3] << 2) & 0xFF00) >> 8));	 //spi.write 0xDD	r1 <<2
+
+			DP_Write(0xFA, 2, (circle_color[8] >> 2), (((circle_color[7]<<6) & 0xFF00) >> 8));		//spi.write 0xFA	 ((g2 << 6) & 0xFF00) | (b2 >> 2)
+			DP_Write(0xFB, 2, (circle_color[6] >> 2), 0x00); 									//spi.write 0xFB	 (r2 >> 2)
+			DP_Write(0xD2, 2, ((circle_color[8] & 0x03) << 4), (((circle_color[6] & 0x03) << 4) | (circle_color[7] & 0x03))); 		//spi.write 0xD2	 ((r2 & 0x3) << 12) | ((g2 & 0x3) << 8) | ((b2 & 0x3) << 4)
+
+			DP_Write(0xFC, 2, (circle_color[11] >> 2), (((circle_color[10]<<6) & 0xFF00) >> 8));		//spi.write 0xFC	 ((g3 << 6) & 0xFF00) | (b3 >> 2)
+			DP_Write(0xFD, 2, (circle_color[9] >> 2), 0x00);											//spi.write 0xFD	 (r3 >> 2)
+			DP_Write(0xD3, 2, ((circle_color[11] & 0x03) << 4), (((circle_color[9] & 0x03) << 4) | (circle_color[10] & 0x03)));    //spi.write 0xD3	 (r3 & 0x3) << 12) | ((g3 & 0x3) << 8) | ((b3 & 0x3) << 4)
+
+			DP_Write(0xD8, 2, ((circle_color[14] << 2)  & 0xFF), (((circle_color[14] << 2) & 0xFF00) >> 8));    //spi.write 0xD8   b4 << 2
+			DP_Write(0xD9, 2, ((circle_color[13] << 2)  & 0xFF), (((circle_color[13] << 2) & 0xFF00) >> 8));    //spi.write 0xD9   g4 << 2
+			DP_Write(0xDA, 2, ((circle_color[12] << 2)  & 0xFF), (((circle_color[12] << 2) & 0xFF00) >> 8));    //spi.write 0xDA   r4 << 2
+
+			DP_Write(0xF4, 2, (pPacket->CIRCLE_XY[2] & 0xFF), ((pPacket->CIRCLE_XY[2] & 0xFF00) >> 8)); 		//spi.write 0xF4	rx0   # radius X0 
+			DP_Write(0xF5, 2, (pPacket->CIRCLE_XY[3] & 0xFF), ((pPacket->CIRCLE_XY[3] & 0xFF00) >> 8)); 		//spi.write 0xF5	ry0   # radius Y0	
+			DP_Write(0xF6, 2, (pPacket->CIRCLE_XY[0] & 0xFF), ((pPacket->CIRCLE_XY[0] & 0xFF00) >> 8)); 		//spi.write 0xF6	x0	  # Center X0 
+			DP_Write(0xF7, 2, (pPacket->CIRCLE_XY[1] & 0xFF), ((pPacket->CIRCLE_XY[1] & 0xFF00) >> 8)); 		//spi.write 0xF7	y0	  # Center Y0 
+
+			DP_Write(0xF8, 2, (pPacket->CIRCLE_Y[1] & 0xFF), ((pPacket->CIRCLE_Y[1] & 0xFF00) >> 8));		//spi.write 0xF8	by1	  # Y1
+			DP_Write(0xEF, 2, (pPacket->CIRCLE_Y[0] & 0xFF), ((pPacket->CIRCLE_Y[0] & 0xFF00) >> 8));		//spi.write 0xEF	by0	  # Y0
+
+			//spi.write 0x31 0x00 0x38 0x00 0x00 0xXX 0xXX 0xXX # w00 w01 h/v w10 w11 h/v 
+			//Spi.write 0x30 0x01
+
+			//CIRCLE_HV[2] "h" 1 ,  "v"  0 
+			if(pPacket->CIRCLE_HV[0] == 0 && pPacket->CIRCLE_HV[1] == 0)		type = 0x03;
+			else if(pPacket->CIRCLE_HV[0] == 1 && pPacket->CIRCLE_HV[1] == 0)	type = 0x02;
+			else if(pPacket->CIRCLE_HV[0] == 0 && pPacket->CIRCLE_HV[1] == 1)	type = 0x01;
+			else																type = 0x00;
+
+			w0 = pPacket->CIRCLE_W[0]+ (16*pPacket->CIRCLE_W[1]);
+			w1 = pPacket->CIRCLE_W[2]+ (16*pPacket->CIRCLE_W[3]);
+				
+			DP_Write(0x31, 7, 0x00, 0x38, 0x00, 0x00, type, w0, w1);	
+
+			DP_Write(0xE0, 2, 0x01, 0x00);	   
+			DP_Write(0xE1, 2, 0x37, 0x00);	 
+
+			DP_Write(0x90, 2, 0x00, 0x00);		//spi.write 0x90 0x0000
 	   	}
 		SendAckPack(1);
 	}
@@ -2144,6 +2252,131 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 	   	}
 		SendAckPack(1);
 	}
+	else if(pHeader->PacketType == E_BOXES_PTN_PACKET)
+	{ 
+		GlobalSetting1.DPM7K_Init_Flag = 1;
+		lp_OC_IMAGE_BOXES_PACKET_ pPacket = (lp_OC_IMAGE_BOXES_PACKET_)pBuff;
+
+		int box1_color_r, box1_color_g, box1_color_b;
+		int boxes_color_r, boxes_color_g, boxes_color_b;
+		int bg0_color_r, bg0_color_g, bg0_color_b;
+		int bg1_color_r, bg1_color_g, bg1_color_b;
+
+		if(ModeInfo.gm_BIT_DEPTH == 8)
+		{			
+			box1_color_r = pPacket->BOX1_COLOR[0] << BIT_SHIFT_2;
+			box1_color_g = pPacket->BOX1_COLOR[1] << BIT_SHIFT_2;
+			box1_color_b = pPacket->BOX1_COLOR[2] << BIT_SHIFT_2;
+
+			boxes_color_r = pPacket->BOXES_COLOR[0] << BIT_SHIFT_2;
+			boxes_color_g = pPacket->BOXES_COLOR[1] << BIT_SHIFT_2;
+			boxes_color_b = pPacket->BOXES_COLOR[2] << BIT_SHIFT_2;
+
+			bg0_color_r = pPacket->BG0_COLOR[0] << BIT_SHIFT_2;
+			bg0_color_g = pPacket->BG0_COLOR[1] << BIT_SHIFT_2;
+			bg0_color_b = pPacket->BG0_COLOR[2] << BIT_SHIFT_2;
+
+			bg1_color_r = pPacket->BG1_COLOR[0] << BIT_SHIFT_2;
+			bg1_color_g = pPacket->BG1_COLOR[1] << BIT_SHIFT_2;
+			bg1_color_b = pPacket->BG1_COLOR[2] << BIT_SHIFT_2;
+		}
+		else if(ModeInfo.gm_BIT_DEPTH == 9)
+		{	
+			box1_color_r = pPacket->BOX1_COLOR[0] << BIT_SHIFT_1;
+			box1_color_g = pPacket->BOX1_COLOR[1] << BIT_SHIFT_1;
+			box1_color_b = pPacket->BOX1_COLOR[2] << BIT_SHIFT_1;
+
+			boxes_color_r = pPacket->BOXES_COLOR[0] << BIT_SHIFT_1;
+			boxes_color_g = pPacket->BOXES_COLOR[1] << BIT_SHIFT_1;
+			boxes_color_b = pPacket->BOXES_COLOR[2] << BIT_SHIFT_1;
+
+			bg0_color_r = pPacket->BG0_COLOR[0] << BIT_SHIFT_1;
+			bg0_color_g = pPacket->BG0_COLOR[1] << BIT_SHIFT_1;
+			bg0_color_b = pPacket->BG0_COLOR[2] << BIT_SHIFT_1;
+
+			bg1_color_r = pPacket->BG1_COLOR[0] << BIT_SHIFT_1;
+			bg1_color_g = pPacket->BG1_COLOR[1] << BIT_SHIFT_1;
+			bg1_color_b = pPacket->BG1_COLOR[2] << BIT_SHIFT_1;
+		}
+		else
+		{
+			box1_color_r = pPacket->BOX1_COLOR[0];
+			box1_color_g = pPacket->BOX1_COLOR[1];
+			box1_color_b = pPacket->BOX1_COLOR[2];
+
+			boxes_color_r = pPacket->BOXES_COLOR[0];
+			boxes_color_g = pPacket->BOXES_COLOR[1];
+			boxes_color_b = pPacket->BOXES_COLOR[2];
+
+			bg0_color_r = pPacket->BG0_COLOR[0];
+			bg0_color_g = pPacket->BG0_COLOR[1];
+			bg0_color_b = pPacket->BG0_COLOR[2];
+
+			bg1_color_r = pPacket->BG1_COLOR[0];
+			bg1_color_g = pPacket->BG1_COLOR[1];
+			bg1_color_b = pPacket->BG1_COLOR[2];
+		}
+
+		printf("pPacket->FunName = %s \r\n", pPacket->FunName);
+
+		if(strcmp(pPacket->FunName, "image.boxes") == 0)
+	    {
+			// image.boxes [bg0_r] [bg0_g] [bg0_b] [bg1_r] [bg1_g] [bg1_b] [box1_r] [box1_g] [box1_b]
+			//             [boxes_r] [boxes_g] [boxes_b] [box1_x1] [box1_x2] [box1_y1] [box1_y2]
+			//             [x1] [x2] [y1] [y2] [y3] [y4] [y5]
+			DP_Write(0xE2, 2, ((bg0_color_b >> 2) & 0xFF), (((bg0_color_g << 6) & 0xFF00) >> 8));            //spi.write 0xE2 ((g0<<6) & 0xFF00 | (b0>>2))
+			DP_Write(0xE3, 2, ((bg0_color_r >> 2) & 0xFF), 0x00);                                                      //spi.write 0xE3 (r0>>2)
+			DP_Write(0xD0, 2, ((bg0_color_b & 0x03) << 4), (((bg0_color_r & 0x03) << 4) | (bg0_color_g & 0x03))); //spi.write 0xD0
+
+			DP_Write(0xF6, 2, ((bg1_color_b >> 2) & 0xFF), (((bg1_color_g << 6) & 0xFF00) >> 8));            //spi.write 0xF6 ((g1<<6) & 0xFF00 | (b1>>2))
+			DP_Write(0xF7, 2, ((bg1_color_r >> 2) & 0xFF), 0x00);                                                      //spi.write 0xF7 (r1>>2)
+			DP_Write(0xD1, 2, ((bg1_color_b & 0x03) << 4), (((bg1_color_r & 0x03) << 4) | (bg1_color_g & 0x03))); //spi.write 0xD1
+
+			DP_Write(0xDB, 2, ((box1_color_b << 2) & 0xFF), (((box1_color_b << 2) & 0xFF00) >> 8));          //spi.write 0xDB box1_b << 2
+			DP_Write(0xDC, 2, ((box1_color_g << 2) & 0xFF), (((box1_color_g << 2) & 0xFF00) >> 8));          //spi.write 0xDC box1_g << 2
+			DP_Write(0xDD, 2, ((box1_color_r << 2) & 0xFF), (((box1_color_r << 2) & 0xFF00) >> 8));          //spi.write 0xDD box1_r << 2
+
+			DP_Write(0xD8, 2, ((boxes_color_b << 2) & 0xFF), (((boxes_color_b << 2) & 0xFF00) >> 8));        //spi.write 0xD8 boxes_b << 2
+			DP_Write(0xD9, 2, ((boxes_color_g << 2) & 0xFF), (((boxes_color_g << 2) & 0xFF00) >> 8));        //spi.write 0xD9 boxes_g << 2
+			DP_Write(0xDA, 2, ((boxes_color_r << 2) & 0xFF), (((boxes_color_r << 2) & 0xFF00) >> 8));        //spi.write 0xDA boxes_r << 2
+
+			DP_Write(0xFC, 2, ((boxes_color_b >> 2) & 0xFF), (((boxes_color_g << 6) & 0xFF00) >> 8));        //spi.write 0xFC ((boxes_g<<6) & 0xFF00 | (boxes_b>>2))
+			DP_Write(0xFD, 2, ((boxes_color_r >> 2) & 0xFF), 0x00);                                                    //spi.write 0xFD (boxes_r>>2)
+			DP_Write(0xD3, 2, ((boxes_color_b & 0x03) << 4), (((boxes_color_r & 0x03) << 4) | (boxes_color_g & 0x03))); //spi.write 0xD3
+
+			DP_Write(0xFA, 2, ((boxes_color_b >> 2) & 0xFF), (((boxes_color_g << 6) & 0xFF00) >> 8));        //spi.write 0xFA ((boxes_g<<6) & 0xFF00 | (boxes_b>>2))
+			DP_Write(0xFB, 2, ((boxes_color_r >> 2) & 0xFF), 0x00);                                                    //spi.write 0xFB (boxes_r>>2)
+			DP_Write(0xD2, 2, ((boxes_color_b & 0x03) << 4), (((boxes_color_r & 0x03) << 4) | (boxes_color_g & 0x03))); //spi.write 0xD2
+
+			DP_Write(0xF0, 2, (pPacket->BOX1_XY[0] & 0xFF), ((pPacket->BOX1_XY[0] & 0xFF00) >> 8));              //spi.write 0xF0 box1_x1
+			DP_Write(0xF1, 2, (pPacket->BOX1_XY[2] & 0xFF), ((pPacket->BOX1_XY[2] & 0xFF00) >> 8));              //spi.write 0xF1 box1_y1
+			DP_Write(0xFE, 2, (pPacket->BOX1_XY[1] & 0xFF), ((pPacket->BOX1_XY[1] & 0xFF00) >> 8));              //spi.write 0xFE box1_x2
+			DP_Write(0xFF, 2, (pPacket->BOX1_XY[3] & 0xFF), ((pPacket->BOX1_XY[3] & 0xFF00) >> 8));              //spi.write 0xFF box1_y2
+
+			DP_Write(0xE8, 2, 0x00, 0x00);                                                                       //spi.write 0xE8 0
+			DP_Write(0xE9, 2, (pPacket->BOXES_Y[0] & 0xFF), ((pPacket->BOXES_Y[0] & 0xFF00) >> 8));              //spi.write 0xE9 y1
+			DP_Write(0xEA, 2, (pPacket->BOXES_X[0] & 0xFF), ((pPacket->BOXES_X[0] & 0xFF00) >> 8));            	 //spi.write 0xEA x1
+			DP_Write(0xEB, 2, (pPacket->BOXES_Y[1] & 0xFF), ((pPacket->BOXES_Y[1] & 0xFF00) >> 8));            	 //spi.write 0xEB y2
+			DP_Write(0xE5, 2, (pPacket->BOXES_X[1] & 0xFF), ((pPacket->BOXES_X[1] & 0xFF00) >> 8));            	 //spi.write 0xE5 x2
+			DP_Write(0xE6, 2, (pPacket->BOXES_Y[0] & 0xFF), ((pPacket->BOXES_Y[0] & 0xFF00) >> 8));            	 //spi.write 0xE6 y1
+			DP_Write(0xF8, 2, (4095 & 0xFF), ((4095 & 0xFF00) >> 8));                                          	 //spi.write 0xF8 4095
+			DP_Write(0xEF, 2, (pPacket->BOXES_Y[1] & 0xFF), ((pPacket->BOXES_Y[1] & 0xFF00) >> 8));            	 //spi.write 0xEF y2
+			DP_Write(0xF2, 2, 0x00, 0x00);                                                                       //spi.write 0xF2 0
+			DP_Write(0xF3, 2, (pPacket->BOXES_Y[2] & 0xFF), ((pPacket->BOXES_Y[2] & 0xFF00) >> 8));            	 //spi.write 0xF3 y3
+			DP_Write(0xF4, 2, (pPacket->BOXES_X[0] & 0xFF), ((pPacket->BOXES_X[0] & 0xFF00) >> 8));            	 //spi.write 0xF4 x1
+			DP_Write(0xF5, 2, (pPacket->BOXES_Y[3] & 0xFF), ((pPacket->BOXES_Y[3] & 0xFF00) >> 8));            	 //spi.write 0xF5 y4
+			DP_Write(0xD4, 2, (pPacket->BOXES_X[1] & 0xFF), ((pPacket->BOXES_X[1] & 0xFF00) >> 8));            	 //spi.write 0xD4 x2
+			DP_Write(0xD5, 2, (pPacket->BOXES_Y[2] & 0xFF), ((pPacket->BOXES_Y[2] & 0xFF00) >> 8));            	 //spi.write 0xD5 y3
+			DP_Write(0xD6, 2, (4095 & 0xFF), ((4095 & 0xFF00) >> 8));                                          	 //spi.write 0xD6 4095
+			DP_Write(0xD7, 2, (pPacket->BOXES_Y[3] & 0xFF), ((pPacket->BOXES_Y[3] & 0xFF00) >> 8));            	 //spi.write 0xD7 y4
+			DP_Write(0xDF, 2, (pPacket->BOXES_Y[4] & 0xFF), ((pPacket->BOXES_Y[4] & 0xFF00) >> 8));            	 //spi.write 0xDF y5
+
+			DP_Write(0xE0, 2, 0x01, 0x00);                                                                       //spi.write 0xE0 0x0001
+			DP_Write(0xE1, 2, 0x4C, 0x00);                                                                       //spi.write 0xE1 0x004C
+			DP_Write(0x90, 2, 0x00, 0x00);                                                                       //spi.write 0x90 0x0000
+		}
+		SendAckPack(1);
+	}
 	else if(pHeader->PacketType == E_VER_PACKET)
 	{
 		VersionSend();	
@@ -2322,7 +2555,8 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,12,7,0};		// Add case of the bit depth
+	unsigned char appVersioin[4] = {26,12,22,0};		// Add Pattern Circle8, Boxes
+	//unsigned char appVersioin[4] = {26,12,7,0};		// Add case of the bit depth
 	//unsigned char appVersioin[4] = {26,9,2,0};
 	//unsigned char appVersioin[4] = {26,7,22,0};
 	//unsigned char appVersioin[4] = {26,7,20,0};
@@ -2491,6 +2725,25 @@ void sendSingeVIPack(void)
 	TCPIP_TCP_ArrayPut(appData.socket, (uint8_t*)szBuff, sizeof(szBuff)); // response 
 	//printf("sendSingeVIPack(%d) \r\n" ,E_OC_VI_PACKET);
 }
+
+void sendLimitAckPack(void)
+{
+	WORD rtnVa;
+	BYTE  szBuff[sizeof(LIMIT_VI_PACKE)];
+	lpLIMIT_VI_PACKE pVIPacket = (lpLIMIT_VI_PACKE) szBuff;
+
+	memset(szBuff, 0, sizeof(szBuff));
+
+	pVIPacket->PacketType = E_OC_LIMITPACKET;
+	pVIPacket->Dataleng = sizeof(LIMIT_VI_PACKE);
+
+	pVIPacket->State_High  = gSetPower.h_err; 
+	pVIPacket->state_Low   = gSetPower.l_err;
+
+	TCPIP_TCP_ArrayPut(appData.socket, (uint8_t*)szBuff, sizeof(szBuff)); // response 
+	printf("State_High : %d, state_Low : %d\r\n", pVIPacket->State_High, pVIPacket->state_Low);
+}
+
 
 void SendDPRDPack(unsigned char *rd_buffer, unsigned short a_length)
 {

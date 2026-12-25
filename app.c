@@ -119,7 +119,7 @@ void tmrISR2(uintptr_t context, uint32_t alarmCount)
     Timer_Loop1++;
 
     // 1sec (100ms × 10 = 1sec)
-    if ((Timer_Loop1 % 10) == 0)
+    if ((Timer_Loop1 % 13) == 0) // 130ms
     {
         ETInfo.ET_Current_chk = 1;
     }

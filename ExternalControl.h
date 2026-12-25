@@ -84,6 +84,8 @@ typedef unsigned long long     UINT64;
 #define AD_Debug		0
 
 #define E2P_WR_EN       0
+#define Limit_Debug     0
+
 
 enum MODEL_TYPE{
 	D993_Model = 0,

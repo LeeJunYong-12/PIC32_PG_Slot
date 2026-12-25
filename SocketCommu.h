@@ -92,9 +92,12 @@ enum PACKET_TYPE{
 	E_VI_X4022VIPACKET = 108,
 	E_STRIPE_BOX_PTN_PACKET = 109,
 	E_OC_SRAM_WR_PACKET = 110,
+	E_OC_LIMITPACKET = 197, 
     E_OC_VI_PACKET = 199,
 	E_OC_TEMP_PACKET = 200,
 	E_WRDATA_BULK_PACKET = 201,
+	E_CIRCLE8_PTN_PACKET = 202,
+	E_BOXES_PTN_PACKET = 203,
 };
 
 typedef struct
@@ -272,6 +275,15 @@ typedef struct {
 	float 			Volt;
 	float 			Ampare;
 }SYNC_VI_PACKE , *lpSYNC_VI_PACKE;
+
+
+typedef struct {
+	unsigned char	PacketType; //E_OC_VI_PACKET = 201
+	unsigned char	Dataleng;
+	
+	unsigned int State_High;
+	unsigned int state_Low;
+}LIMIT_VI_PACKE , *lpLIMIT_VI_PACKE;
 
 
 typedef struct {
@@ -611,6 +623,7 @@ typedef struct _OC_CIRCLE_PACKET_
 	int     CIRCLE_XY[12];
 	int     CIRCLE_Y4;
 	int 	CIRCLE_W;
+	int 	CIRCLE_HV[3];     // h/v, h/v, chess
 	
 } OC_CIRCLE_PACKET, *lpOC_CIRCLE_PACKET;
 
@@ -641,6 +654,19 @@ typedef struct _OC_CIRCLE7_PACKET_
 	
 } OC_CIRCLE7_PACKET, *lpOC_CIRCLE7_PACKET;
 
+typedef struct _OC_CIRCLE8_PACKET_
+{
+	unsigned char	type;		// 100
+	unsigned char	flag;
+	char			FunName[20];	
+
+	int 	CIRCLE_COLOR[15]; 	// r0g0b0 ~ r4g4b4 : 3 * 5
+	int     CIRCLE_XY[4];     	// x0,y0,rx0,ry0
+	int 	CIRCLE_W[4];      	// w00,w01,w10,w11
+	int 	CIRCLE_HV[2];     	// h/v, h/v
+	int     CIRCLE_Y[2];     	// by0, by1
+	
+} OC_CIRCLE8_PACKET, *lpOC_CIRCLE8_PACKET;
 
 typedef struct _OC_IMAGE_FFR_PACKET_
 {
@@ -671,6 +697,21 @@ typedef struct _OC_STRIPE_BOX_PACKET_
 	
 } OC_STRIPE_BOX_PACKET, *lpOC_STRIPE_BOX_PACKET;
 
+typedef struct _OC_IMAGE_BOXES_PACKET_
+{
+	unsigned char	type;		
+	unsigned char	flag;
+	char			FunName[20];	
+
+	int 	BG0_COLOR[3]; 		// bg_r0,bg_g0,bg_b0
+	int 	BG1_COLOR[3]; 		// bg_r1,bg_g1,bg_b1
+	int 	BOX1_COLOR[3]; 		// box1_r, box1_g, box1_b 		// Box R,G,B Value
+	int 	BOXES_COLOR[3]; 	// boxes_r, boxes_g, boxes_b 	// Boxes R,G,B Value
+	int     BOX1_XY[4];     	// box1_x1, box1_x2, box1_y1, box1_y2	//the position of the box1 
+	int     BOXES_X[2];         // x1, x2
+	int     BOXES_Y[5];         // y1, y2, y3, y4, y5
+	
+} _OC_IMAGE_BOXES_PACKET_, *lp_OC_IMAGE_BOXES_PACKET_;
 
 typedef struct {
 
@@ -727,6 +768,8 @@ extern unsigned char DP_Status[4];
 void ET_sendVIPack(void);
 void sendVIVDDDPack(void);
 void sendSingeVIPack(void);
+
+void sendLimitAckPack(void);
 
 void SendDPRDPack(unsigned char *rd_buffer, unsigned short a_length);
 void SendOCRDPack(unsigned char *rd_buffer, unsigned short a_length);

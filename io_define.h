@@ -677,6 +677,10 @@ typedef struct {
 	unsigned int  	gm_Sen_Type;
 
 	unsigned char   gm_Sen_OnOff;
+
+	unsigned int  	State_High;
+	unsigned int  	State_Low;
+	
 } POCB_VariableSettingType1;
 
 

@@ -128,7 +128,7 @@ int main ( void )
 				AD_meaure_HW_Limit(8);
 				chkCurrentLimit();
 				chkVoltageLimit();
-				D99X_sendLimitVIPack();
+				//D99X_sendLimitVIPack();
            	}
 			ETInfo.ET_Current_chk = 0;
 			//TEST_LED_HIGH;
