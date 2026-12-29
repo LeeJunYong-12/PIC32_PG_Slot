@@ -2555,7 +2555,8 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 
 void VersionSend(void)
 {
-	unsigned char appVersioin[4] = {26,12,22,0};		// Add Pattern Circle8, Boxes
+	unsigned char appVersioin[4] = {26,12,29,0};		// Revised for model type
+	//unsigned char appVersioin[4] = {26,12,22,0};		// Add Pattern Circle8, Boxes
 	//unsigned char appVersioin[4] = {26,12,7,0};		// Add case of the bit depth
 	//unsigned char appVersioin[4] = {26,9,2,0};
 	//unsigned char appVersioin[4] = {26,7,22,0};

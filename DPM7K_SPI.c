@@ -104,7 +104,7 @@ void DP_WR_Seq_Register(unsigned char Command, unsigned char *data, unsigned sho
 {
 	unsigned int i;
 	//printf("Command : 0x%02X, Length : %d\n\r", Command, Length);
-	
+
 	DPM7K_SPI_start();
 	Write_Command_SPI(Command);
 
@@ -252,7 +252,7 @@ void Write_Data_SPI(unsigned char tValue)
 
 
 /***********************************************************************************/
-//DP_Write(0x31, data °¹¼ö , 0x00, 0x20, 0x00, 0x00, 0x51, 0x04, 0x00, 0x00, 0x81);
+//DP_Write(0x31, data NUM , 0x00, 0x20, 0x00, 0x00, 0x51, 0x04, 0x00, 0x00, 0x81);
 /***********************************************************************************/
 
 void DP_Write(unsigned int reg, ...)
@@ -1890,7 +1890,7 @@ unsigned char D99X_EEP_QRCode_Read(unsigned char *Result)
 	//dp.write 0x0451 0x81  
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0x51, 0x04, 0x00, 0x00, 0x81);  
 	  
-	//dp.write.ob 0xC0E9 0x00   # code ì¶”ê? ?? 
+	//dp.write.ob 0xC0E9 0x00   # 
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0xE9, 0xC0, 0x00, 0x00, 0x00);  
 	
 	//## Seq2 flash load setting ##  
@@ -1921,7 +1921,7 @@ unsigned char D99X_EEP_QRCode_Read(unsigned char *Result)
 	//dp.read.ob 0xC180 16      	//dp.read.ob 0xC190 16       	//dp.read.ob 0xC1A0 16  
 	for (addr = 0; addr < 0xB0; addr += 0x10)
 	{
-		DP_Write(0x31, 8, 0x00, 0x20, 0x0B, 16, addr, 0xC1, 0x00, 0x00);
+		DP_Write(0x31, 8, 0x00, 0x20, 0x0B, 16,  addr, 0xC1, 0x00, 0x00);
 		  
 		delay_m(10);
 		DPM7K_Read_Fun(0x33, 0xFA, 16);
@@ -2096,7 +2096,7 @@ unsigned char D99X_EEP_CarrierJig_Read(unsigned char *Result)
 	//dp.write 0x0451 0x81  
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0x51, 0x04, 0x00, 0x00, 0x81);  
 	  
-	//dp.write.ob 0xC0E9 0x00   # code ì¶”ê? ?? 
+	//dp.write.ob 0xC0E9 0x00   # 
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0xE9, 0xC0, 0x00, 0x00, 0x00);  
 	
 	//## Seq2 flash load setting ##  
@@ -2302,7 +2302,7 @@ unsigned char D99X_EEP_uFlex_Read(unsigned char *Result)
 	//dp.write 0x0451 0x81  
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0x51, 0x04, 0x00, 0x00, 0x81);  
 	  
-	//dp.write.ob 0xC0E9 0x00   # code ì¶”ê? ?? 
+	//dp.write.ob 0xC0E9 0x00   # 
 	DP_Write(0x31, 9, 0x00, 0x20, 0x00, 0x00, 0xE9, 0xC0, 0x00, 0x00, 0x00);  
 	
 	//## Seq2 flash load setting ##  
@@ -2460,20 +2460,20 @@ char OC_FLASH_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 		Write_Data_SPI(0x07); //dp.sdp.md.write CMD ID2
 		Write_Data_SPI(0x1F); //dp.sdp.md.write CMD ID3, Length 32Byte
 
-		if(PocbSetting.gm_MODEL_NAME == D970_OB)
-		{
-			Write_Data_SPI(0x00); //(pPacket->Addr >> 24) & 0xFF);
-			Write_Data_SPI(0x2C); //(pPacket->Addr >> 16) & 0xFF);
-			Write_Data_SPI(0x1F); //(pPacket->Addr >> 8) & 0xFF);
-			Write_Data_SPI(0x00); //(pPacket->Addr) & 0xFF);
-		}
-		else if(PocbSetting.gm_MODEL_NAME == X4022)
+		if(PocbSetting.gm_MODEL_NAME == X4022)
 		{
 			//LUT Data Write to Page Buffer
 			Write_Data_SPI(0x6C); //HB0, 6Ch Fixed 
 			Write_Data_SPI(0x04); //HB1, 04h Fixed
 			Write_Data_SPI(pPacket->ParaLength - 1); //HB2, Payload Length(N-1)
 			Write_Data_SPI(0x00); //HB3, 00h Fixed
+		}
+		else
+		{
+			Write_Data_SPI(0x00); //(pPacket->Addr >> 24) & 0xFF);
+			Write_Data_SPI(0x2C); //(pPacket->Addr >> 16) & 0xFF);
+			Write_Data_SPI(0x1F); //(pPacket->Addr >> 8) & 0xFF);
+			Write_Data_SPI(0x00); //(pPacket->Addr) & 0xFF);
 		}
 
 		for(byte = 0; byte < pPacket->ParaLength; byte++)
@@ -2487,23 +2487,26 @@ char OC_FLASH_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 
 		FLASH_Write_Ack();
 
-		//Execute Flash packet transmission
-		DP_Write(0x31, 9, 0x00, 0x20, 0x07, 0x00, 0xC0, 0x04, 0x00, 0x00, 0x03);
+		if(PocbSetting.gm_MODEL_NAME == X4022)
+		{
+			//Execute Flash packet transmission
+			DP_Write(0x31, 9, 0x00, 0x20, 0x07, 0x00, 0xC0, 0x04, 0x00, 0x00, 0x03);
 		
-		while (retryCount < 10)
-	    {
-	    	DP_Write(0x31, 8, 0x00, 0x20, 0x11, 0x00, 0xC0, 0x00, 0x1C, 0x00);
-	        DPM7K_Read_Fun(0x33, 0xFA, 1);
+			while (retryCount < 10)
+		    {
+		    	DP_Write(0x31, 8, 0x00, 0x20, 0x11, 0x00, 0xC0, 0x00, 0x1C, 0x00);
+		        DPM7K_Read_Fun(0x33, 0xFA, 1);
 
-	        if (read_table[0] == 0)
-			{
-				break;		
-			}		   
+		        if (read_table[0] == 0)
+				{
+					break;		
+				}		   
 	           
-	        retryCount++;					  
-	    }
+		        retryCount++;					  
+		    }
 
-		retryCount = 0;
+			retryCount = 0;
+		}
 	}
 	else
 	{
@@ -2526,20 +2529,20 @@ char OC_FLASH_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 			Write_Data_SPI(0x07); //dp.sdp.md.write CMD ID2
 			Write_Data_SPI(0x1F); //dp.sdp.md.write CMD ID3, Length 32Byte 
 
-			if(PocbSetting.gm_MODEL_NAME == D970_OB)
-			{				
-				Write_Data_SPI(0x00); //(pPacket->Addr >> 24) & 0xFF);
-				Write_Data_SPI(0x2C); //(pPacket->Addr >> 16) & 0xFF);
-				Write_Data_SPI(0x1F); //(pPacket->Addr >> 8) & 0xFF);
-				Write_Data_SPI(0x00); //(pPacket->Addr) & 0xFF);
-			}
-			else if(PocbSetting.gm_MODEL_NAME == X4022)
+			if(PocbSetting.gm_MODEL_NAME == X4022)
 			{
 				//LUT Data Write to Page Buffer
 				Write_Data_SPI(0x6C); //HB0, 6Ch Fixed 
 				Write_Data_SPI(0x04); //HB1, 04h Fixed
 				Write_Data_SPI(0x1F); //HB2, Payload Length(N-1)
 				Write_Data_SPI(0x00); //HB3, 00h Fixed
+			}
+			else
+			{				
+				Write_Data_SPI(0x00); //(pPacket->Addr >> 24) & 0xFF);
+				Write_Data_SPI(0x2C); //(pPacket->Addr >> 16) & 0xFF);
+				Write_Data_SPI(0x1F); //(pPacket->Addr >> 8) & 0xFF);
+				Write_Data_SPI(0x00); //(pPacket->Addr) & 0xFF);
 			}
 
 			for(byte = 0; byte < 32; byte++)
@@ -2593,19 +2596,19 @@ char OC_FLASH_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 			Write_Data_SPI(0x07); //dp.sdp.md.write CMD ID2
 			Write_Data_SPI(0x1F); //dp.sdp.md.write CMD ID3, Length 32Byte 
 			
-			if(PocbSetting.gm_MODEL_NAME == D970_OB)
-			{
-				Write_Data_SPI(0x00); //(pPacket->Addr >> 24) & 0xFF);
-				Write_Data_SPI(0x2C); //(pPacket->Addr >> 16) & 0xFF);
-				Write_Data_SPI(0x1F); //(pPacket->Addr >> 8) & 0xFF);
-				Write_Data_SPI(0x00); //(pPacket->Addr) & 0xFF);
-			}
-			else if(PocbSetting.gm_MODEL_NAME == X4022)
+			if(PocbSetting.gm_MODEL_NAME == X4022)
 			{
 				Write_Data_SPI(0x6C); //HB0, 6Ch Fixed
 				Write_Data_SPI(0x04); //HB1, 04h Fixed
 				Write_Data_SPI(etc - 1); //HB2, Remaining Payload Length(N-1)
 				Write_Data_SPI(0x00); //HB3, 00h Fixed
+			}
+			else
+			{
+				Write_Data_SPI(0x00); //(pPacket->Addr >> 24) & 0xFF);
+				Write_Data_SPI(0x2C); //(pPacket->Addr >> 16) & 0xFF);
+				Write_Data_SPI(0x1F); //(pPacket->Addr >> 8) & 0xFF);
+				Write_Data_SPI(0x00); //(pPacket->Addr) & 0xFF);
 			}
 			
 			for(byte = 0; byte < etc; byte++)
@@ -2619,23 +2622,26 @@ char OC_FLASH_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 	
 		    FLASH_Write_Ack();
 
-			//Execute Flash packet transmission
-			DP_Write(0x31, 9, 0x00, 0x20, 0x07, 0x00, 0xC0, 0x04, 0x00, 0x00, 0x03);
+			if(PocbSetting.gm_MODEL_NAME == X4022)
+			{
+				//Execute Flash packet transmission
+				DP_Write(0x31, 9, 0x00, 0x20, 0x07, 0x00, 0xC0, 0x04, 0x00, 0x00, 0x03);
 		
-			while (retryCount < 10)
-		    {
-		    	DP_Write(0x31, 8, 0x00, 0x20, 0x11, 0x00, 0xC0, 0x00, 0x1C, 0x00);
-		        DPM7K_Read_Fun(0x33, 0xFA, 1);
+				while (retryCount < 10)
+			    {
+			    	DP_Write(0x31, 8, 0x00, 0x20, 0x11, 0x00, 0xC0, 0x00, 0x1C, 0x00);
+			        DPM7K_Read_Fun(0x33, 0xFA, 1);
 
-		        if (read_table[0] == 0)
-				{
-					break;		
-				}	   
+			        if (read_table[0] == 0)
+					{
+						break;		
+					}	   
 		           
-		        retryCount++;					  
-		    }
+			        retryCount++;					  
+			    }
 
-			retryCount = 0;
+				retryCount = 0;
+			}
 		}
 	}
 	//delay_m(10);
@@ -3862,7 +3868,7 @@ void DPM7K_CIRCLE7(void)
 	//DP_Write(0xEE, 2, ModeInfo.gm_VSize_lbyte, ModeInfo.gm_VSize_hbyte);	//spi.write 0xEE   height	 VACT 
 
 	DP_Write(0xE2, 2, (0>>2), (((0<<6) & 0xFF00) >> 8));                        //spi.write 0xE2   ((g0<<6) & 0xFF00 | (b0>>2) )                    
-	DP_Write(0xE3, 2, (255>>2), 0x00);                                            //spi.write 0xE3   (r0>>2));         
+	DP_Write(0xE3, 2, (255>>2), 0x00);                                            //spi.write 0xE3   (r0>>2));            
 	DP_Write(0xD0, 2, 0x30, 0x33);                                              //spi.write 0xD0   ((r0&0x3)<<12) | ((g0&0x3)<<8) | ((b0&0x3)<<4) ); 
 	
 	DP_Write(0xDE, 2, ((0 << 2)  & 0xFF), (((0 << 2)& 0xFF00) >> 8)); 	//spi.write 0xDE   b1 <<2
