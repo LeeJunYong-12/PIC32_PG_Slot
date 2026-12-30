@@ -125,7 +125,7 @@ void __attribute__((noreturn)) SoftReset(void)
 
     SYS_INT_Disable();
 
-    /* Stop timers and Ethernet MAC/DMA cleanly before soft reset */
+    /* Stop RTOS/app timers and Ethernet MAC/DMA cleanly before soft reset */
     T1CONbits.ON = 0;
     T2CONbits.ON = 0;
     T3CONbits.ON = 0;
@@ -182,7 +182,7 @@ void ExeScriptCommand(BYTE* pBuff, unsigned int nLen)
 	lpHEADER_PACKET pHeader;
 	pHeader = (lpHEADER_PACKET)pBuff;
 	//printf("ExeScriptCommand pHeader->PacketType %d\r\n",pHeader->PacketType);
-    if (!strcmp(pBuff, "SoftReset"))
+    if ((nLen >= 9) && (!strncmp((const char *)pBuff, "SoftReset", 9)))
     {
         SoftReset();
     }
@@ -2616,6 +2616,8 @@ void TCPIP_TCP_ArrayPut_Multi(unsigned char* data, unsigned int len)
 		Total_len = Total_len - TxPutDataSize;
 
 		if(Total_len < 1) break;
+		SYS_TMR_Tasks(sysObj.sysTmr);
+		DRV_MIIM_Tasks(sysObj.drvMiim);
 		TCPIP_STACK_Task(sysObj.tcpip);
 	}
 }
