@@ -1,5 +1,5 @@
-#define EEPROM_ADDRESS	0xA0
-#define	JIGINFORAddr	0X00	// 0X00~0X1F
+#define 	EEPROM_ADDRESS	0xA0
+#define	JIGINFORAddr		0X00	// 0X00~0X1F
 #define	BARCODEAddr		0X20	// 0X20~0X7F
 #define	JIGNgOkAddr		0X80	// 0X80~0X85
 
@@ -275,7 +275,6 @@ typedef struct {
 	float 			Volt;
 	float 			Ampare;
 }SYNC_VI_PACKE , *lpSYNC_VI_PACKE;
-
 
 typedef struct {
 	unsigned char	PacketType; //E_OC_VI_PACKET = 201
@@ -770,6 +769,7 @@ void sendVIVDDDPack(void);
 void sendSingeVIPack(void);
 
 void sendLimitAckPack(void);
+
 
 void SendDPRDPack(unsigned char *rd_buffer, unsigned short a_length);
 void SendOCRDPack(unsigned char *rd_buffer, unsigned short a_length);

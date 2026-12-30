@@ -195,6 +195,10 @@ void DP_DirectControl(unsigned char Mode, unsigned char *BufferPage)
 						ncnt=0;
 						break;
 				    }
+					if ((ncnt % 50) == 0)
+					{
+						TCPIP_STACK_Task(sysObj.tcpip);
+					}
 					if(ncnt == 1999)
 					{
 						B_TimeOut = 1;
@@ -312,6 +316,10 @@ void DP_Write(unsigned int reg, ...)
 		        if (!Status)
 		            return;     // Ack OK
 
+		        if ((ncnt % 50) == 0)
+		        {
+		            TCPIP_STACK_Task(sysObj.tcpip);
+		        }
 		        ncnt++;
 		    }
 
@@ -341,6 +349,10 @@ void DP_Write(unsigned int reg, ...)
 	        if (!Status)
 	            return;     // Ack OK
 
+	        if ((ncnt % 50) == 0)
+	        {
+	            TCPIP_STACK_Task(sysObj.tcpip);
+	        }
 	        ncnt++;
 	    }
 		printf("SPI_Write Ack NG \r\n");
@@ -395,6 +407,10 @@ void DP_Read_Pointer(unsigned char reg,         unsigned short cnt, unsigned cha
         if (!Status)
             return;     // Ack OK
 
+        if ((ncnt % 50) == 0)
+        {
+            TCPIP_STACK_Task(sysObj.tcpip);
+        }
         ncnt++;
     }
 
@@ -447,6 +463,10 @@ unsigned char DP_Write_Pointer(unsigned char reg,         unsigned short cnt, un
         if (!Status)
             return 1;   // Ack OK
 
+        if ((ncnt % 50) == 0)
+        {
+            TCPIP_STACK_Task(sysObj.tcpip);
+        }
         ncnt++;
     }
 
@@ -1690,6 +1710,10 @@ void D970_LUT_Read(unsigned char *Result)
 	}
 }
 
+
+#if 0
+#endif
+
 unsigned char D99X_QR_ERASE(void)
 {
 	unsigned char ERROR_FLAG = 0;	//ok : 0, ng : 1
@@ -2415,6 +2439,11 @@ void FLASH_Write_Ack(void)
 				ncnt=0;
 				break;
 			}
+			if ((ncnt % 8) == 0)
+			{
+				SYS_TMR_Tasks(sysObj.sysTmr);
+				TCPIP_STACK_Task(sysObj.tcpip);
+			}
 			if(ncnt == 99)
 			{
 			    B_TimeOut = 1;
@@ -2459,6 +2488,7 @@ char OC_FLASH_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 		Write_Data_SPI(0x20); //dp.sdp.md.write CMD ID1
 		Write_Data_SPI(0x07); //dp.sdp.md.write CMD ID2
 		Write_Data_SPI(0x1F); //dp.sdp.md.write CMD ID3, Length 32Byte
+
 
 		if(PocbSetting.gm_MODEL_NAME == X4022)
 		{
@@ -2781,6 +2811,8 @@ char OC_SRAM_DATA_Write(unsigned char* pBuff, unsigned int nSize)
 	return 0;	
 }
 
+#if 0
+#endif
 
 void ALPM_Enable(void)
 {

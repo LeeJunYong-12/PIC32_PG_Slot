@@ -34,7 +34,8 @@
 
 int gettimeofday(struct timeval *tp, void *tzp)
 {
-    if(tp)
+    (void)tzp;
+    if (tp)
     {
         tp->tv_sec = 0;
         tp->tv_usec = 0;
@@ -83,6 +84,7 @@ void POWER_HW_LIMIT_SET(void);
 
 int main ( void )
 {
+
     /* Initialize all MPLAB Harmony modules, including application(s). */
     delay_m(100);
     SYS_Initialize ( NULL );
@@ -99,6 +101,8 @@ int main ( void )
 
 	delay_m(100);
     TI_ADC_RESET_HIGH;
+
+	//InitRandom();
 
     while ( true )
     {
@@ -163,6 +167,7 @@ int main ( void )
             }
 			ETInfo.ET_Temp_chk = 0;
         }
+
     }
     /* Execution should not come here during normal operation */
 
@@ -373,7 +378,7 @@ void TOTAL_Initialized(void)
 
     RS_DataClear(); ///UART2 Clear
 
-	//gOthers.runningLedStatus = RUN_LED_AVC_ON;
+		//gOthers.runningLedStatus = RUN_LED_AVC_ON;
 
     GlobalSetting2.Cal_Status = 0;
     versend_Flag = 0;

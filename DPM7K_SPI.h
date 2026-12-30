@@ -115,6 +115,8 @@ void CIRCLE3_W511(char hv);
 
 
 void DPM7K_CIRCLE6(char h0, char h1, char w0, char w1, char w2, char w3);
+void DPM7K_CIRCLE8(char h0, char h1, char w0, char w1, char w2, char w3);
+
 
 void DPM7K_ALIGN_X(void);
 void DPM7K_ALIGN_Y(void);
@@ -122,6 +124,8 @@ void DPM7K_ALIGN_XY(void);
 void CIRCLE7_INIT(void);
 void DPM7K_BOX2(void);
 void DPM7K_BOX_DUAL(void);
+void DPM7K_BOXES(void);
+void DPM7K_FFR(int r0, int g0, int b0, int r1, int g1, int b1, int bw, int bh, int step, int frame);
 void DPM7K_MONO_PTN(int R, int G, int B);
 
 

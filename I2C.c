@@ -630,6 +630,7 @@ void ET_RDV_UTIL_SeqWrite(unsigned char slaveAddr,unsigned char Index, unsigned 
 
 	ET_RDV_i2c_Stop();
 	//EEP_WP_HIGH;
+
 }
 
 void ET_RDV_Send_DPRedirveEn(void)
@@ -849,7 +850,7 @@ void UTIL_SeqRead(unsigned char deviceID,unsigned char addr, unsigned char *buff
     REDRIVER_I2C_SDA_OUTPUT;
     i2c_Stop();
 
-    return status;
+    //return status;
 }
 
 void UTIL_SeqWrite(unsigned char slaveAddr,unsigned char Index, unsigned char *pBuf, unsigned char ucBufLen)
@@ -881,6 +882,7 @@ void UTIL_SeqWrite(unsigned char slaveAddr,unsigned char Index, unsigned char *p
 	//EEP_WP_HIGH;
 
 }
+
 
 void Send_DPRedirveEn(void)
 {

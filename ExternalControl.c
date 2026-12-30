@@ -1754,7 +1754,7 @@ void ADS8686_ConfigADC_SINGLE(unsigned char mCH)
     unsigned short Range_CH_A1, Range_CH_B1, Range_CH_A2, Range_CH_B2;
     unsigned short LPF_CH;
 
-    // Input range ?�정 (모든 채널 ?�일?�게 10V 범위 ?�시)
+    // Input range 설정 (모든 채널 동일하게 10V 범위 예시)
     unsigned char Range_bit = ((ADC_IN_RNG_10 << 6) | (ADC_IN_RNG_10 << 4) | (ADC_IN_RNG_10 << 2) | ADC_IN_RNG_10);
     Range_CH_A1 = ((ADC_WRITE + ADC_REG_RNG_A1) << 8) | Range_bit;
     Range_CH_B1 = ((ADC_WRITE + ADC_REG_RNG_B1) << 8) | Range_bit;
@@ -1771,15 +1771,15 @@ void ADS8686_ConfigADC_SINGLE(unsigned char mCH)
     ADS8686_write_SPI_2Byte(0, Range_CH_B2);
     ADS8686_write_SPI_2Byte(0, LPF_CH);
 
-    unsigned short ssr_en = 1;   // 마�?�?entry ??ssr_en=1
+    unsigned short ssr_en = 1;   // 마지막 entry → ssr_en=1
 
-    // CHA7 + CHB7�??�록
+    // CHA7 + CHB7만 등록
     cmd[0] = ADC_WRITE + ADC_REG_SEQ_STK_0 + ssr_en;
     cmd[1] = mCH + (0x10 * mCH);
     CTRL = (cmd[0] << 8) | cmd[1];
     ADS8686_write_SPI_2Byte(0, CTRL);
 
-    // Step 4: Config ?��??�터 - BURSTEN + SEQEN
+    // Step 4: Config 레지스터 - BURSTEN + SEQEN
     cmd[0] = ADC_WRITE + ADC_REG_CONFIG;
     cmd[1] = SEQEN + BURSTEN;
     CTRL = (cmd[0] << 8) | cmd[1];
@@ -1827,7 +1827,9 @@ unsigned short ADS8686_ADC_ET(unsigned char  dev_num, unsigned char ch)
     {
         TI_ADC_CS_LOW;
 
-        Nop(); Nop(); 
+		delay_u(2);
+
+        //Nop(); Nop(); 
 		
         rdData_A = 0;
 
@@ -1837,13 +1839,13 @@ unsigned short ADS8686_ADC_ET(unsigned char  dev_num, unsigned char ch)
 
             UP_SPI_SCK_HIGH;
 
-            Nop();
+            delay_u(2); //Nop();
 
             if(UP_SPI_MISO) rdData_A |= 0x0001;
 
             UP_SPI_SCK_LOW;
 
-            Nop();
+            delay_u(2); //Nop();
         }
 
         rdData_B_saved = 0;
@@ -1854,16 +1856,16 @@ unsigned short ADS8686_ADC_ET(unsigned char  dev_num, unsigned char ch)
 
             UP_SPI_SCK_HIGH;
 
-            Nop();
+            delay_u(2); //Nop();
 
             if(UP_SPI_MISO) rdData_B_saved |= 0x0001;
 
             UP_SPI_SCK_LOW;
 
-            Nop();
+            delay_u(2); //Nop();
         }
 
-        Nop(); Nop(); 
+        delay_u(2); //Nop(); Nop(); 
 
         TI_ADC_CS_HIGH;
 
@@ -2492,7 +2494,6 @@ void ADS8686_RE_AUTO_VI(unsigned char cnt, unsigned char mCH)
 	{
 		VGL_Expand_Ctr(0x57); // VGLL_EN 
 	}
-	
 	for(loop1 = 0; loop1 < cnt; loop1++)
 	{
 		for(loop = 0; loop < cnt; loop++)
@@ -2951,51 +2952,51 @@ void ADS8686_HW_LIMIT_VI(unsigned char cnt, unsigned char mCH)
 		//////////////////////// VBAT_3V85_ADV //////////////////////////////
 		Test_buffer =  AremoveMinMax4(cnt, mCH+1); // VBAT_3V85_ADV
 		VI_Value[0] = (((float)Test_buffer / 32768) * 5.0);
-#if Limit_Debug
+	#if	Limit_Debug
 		printf("VBAT V : %fV %d \r\n", VI_Value[0], Test_buffer);
-#endif
+	#endif
 		//////////////////////// VBAT_3V85_ADC //////////////////////////////
 		Test_buffer = BremoveMinMax4(cnt, mCH+1); // VBAT_3V85_ADC
 		if(Test_buffer < 0x7FFF)			VI_Value[1]  = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[0]) / 0x7FFF * 5) * 596.9376 - 3; 
 		else								VI_Value[1]  = 0;
 		if(VI_Value[1]  < 0) VI_Value[1]  = 0;
-#if Limit_Debug
+	#if	Limit_Debug
 		printf("VBAT I  : %fmA %d \r\n", VI_Value[1], Test_buffer);
-#endif
+	#endif
 	}
 	else if(mCH == 1)
 	{
 		//////////////////////////// PP1VX_ADV ///////////////////////////
 		Test_buffer =  AremoveMinMax4(cnt, mCH+1); // PP1VX_ADV
 		VI_Value[2]  = (((float)Test_buffer / 32768) * 5.0);  //PP1VX_ADV
-#if Limit_Debug
+	#if	Limit_Debug
 		printf("PP1VX V  : %fV %d \r\n", VI_Value[2], Test_buffer);
-#endif
+	#endif
 		/////////////////////////////////////////////// PP1VX_ADC ////////////////////////////////////////////
 		Test_buffer = BremoveMinMax4(cnt, mCH+1); // PP1VX_ADC
 		if(Test_buffer < 0x7FFF)			VI_Value[3]  = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[1]) / 0x7FFF * 5) * 107.9; //110.9162;
 		else								VI_Value[3]  = 0;
 		if(VI_Value[3]  < 0) VI_Value[3]  = 0;
-#if Limit_Debug
+	#if	Limit_Debug
 		printf("PP1VX I : %fmA %d \r\n", VI_Value[3], Test_buffer);
-#endif
+	#endif
 	}
 	else if(mCH == 2)
 	{
 		///////////////////////////// PP1V2 V //////////////////////////////
 		Test_buffer = AremoveMinMax4(cnt, mCH+1); //PP1V2 V
 		VI_Value[4]  = (((float)Test_buffer / 32768) * 5.0);
-#if Limit_Debug
+	#if	Limit_Debug
 		printf("PP1V2 V : %fV %d \r\n", VI_Value[4], Test_buffer);
-#endif
+	#endif
 		///////////////////////////////////////////// PP1V2 I ////////////////////////////////////////////////
 		Test_buffer = BremoveMinMax4(cnt, mCH+1); //PP1V2 I
 		if(Test_buffer < 0x7FFF)			VI_Value[5]  = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[2]) / 0x7FFF * 5) * 5.7263;
 		else								VI_Value[5]  = 0;
 		if(VI_Value[5]  < 0) VI_Value[5]  = 0;
-#if Limit_Debug
+	#if	Limit_Debug
 		printf("PP1V2 I : %fmA %d \r\n", VI_Value[5], Test_buffer);
-#endif
+	#endif
 	}
 	else if(mCH == 3)
 	{	
@@ -3003,19 +3004,18 @@ void ADS8686_HW_LIMIT_VI(unsigned char cnt, unsigned char mCH)
 		Test_buffer = AremoveMinMax4(cnt, mCH+1); //PP1V24 V
 		if(Test_buffer < 0x7FFF)			VI_Value[6]  = (((float)Test_buffer / 32768) * 5.0);
 		else								VI_Value[6]  = (-1)*(((float)(0xFFFF - Test_buffer) / 32768) * 5.0);
-#if Limit_Debug
+	#if	Limit_Debug
 		printf("PP1V24 V : %fV %d \r\n", VI_Value[6], Test_buffer);
-#endif
+	#endif
 		////////////////////////////////////////////// PP1V24 I ////////////////////////////////////////////////
 		Test_buffer = BremoveMinMax4(cnt, mCH+1); //PP1V24 I
 		if(Test_buffer < 0x7FFF)			VI_Value[7]  = (((float)(Test_buffer)-ETInfo.ZeroCalADC_mA[3]) / 0x7FFF * 5) * 103.2321;
 		else								VI_Value[7]  = 0;
 		if(VI_Value[7]  < 0) VI_Value[7]  = 0;
-#if Limit_Debug
+	#if	Limit_Debug
 		printf("PP1V24 I : %fmA %d \r\n", VI_Value[7], Test_buffer);
-#endif
+	#endif
 	}
-
 	else if(mCH == 4)
 	{	
 		////////////////////////////// VSSEL V //////////////////////////
